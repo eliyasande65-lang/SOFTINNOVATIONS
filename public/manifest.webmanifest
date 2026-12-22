@@ -1,0 +1,19 @@
+{
+  "name": "Soft Innovations Enterprise",
+  "short_name": "Soft Innovations",
+  "description": "Security, energy, technology, software and media services.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071112",
+  "theme_color": "#004f56",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
