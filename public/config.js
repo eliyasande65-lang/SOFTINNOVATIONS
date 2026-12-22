@@ -10,7 +10,7 @@ async function api(path, body, method, token) {
   if (!res.ok) throw Object.assign(new Error(data.error || "Request failed."), { status: res.status });
   return data;
 }
-try { document.documentElement.dataset.theme = localStorage.theme || ""; } catch {}
+try { document.documentElement.dataset.theme = localStorage.theme || "dark"; } catch {}
 function toggleTheme() {
   const d = document.documentElement;
   d.dataset.theme = d.dataset.theme === "dark" ? "" : "dark";
