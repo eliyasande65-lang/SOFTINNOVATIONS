@@ -11,6 +11,12 @@
 <meta property="og:description" content="Security, solar, internet, hardware, software and media services.">
 <meta property="og:url" content="https://softinnovations.co.ke">
 <link rel="stylesheet" href="style.css">
+<style>
+.hero{width:100%;padding:90px 5%;color:#fff;background:linear-gradient(#001b1dbb,#001b1dbb),url(assets/hero.jpg) center/cover,#003b40}
+.hero p,.hero .eyebrow{color:#d8ffff}
+.hero .btn{background:#b5ffff;border-color:#b5ffff;color:#002325}
+.hero .btn.secondary{background:transparent;color:#b5ffff}
+</style>
 </head>
 <body>
 <header>
@@ -21,7 +27,7 @@
 </header>
 <nav id="nav" aria-label="Main navigation"><a href="#services">Services</a><a href="#about">About us</a><a href="#contact">Contact / Request</a><a href="track.html">Track request</a></nav>
 <main>
-<section class="reveal">
+<section class="hero reveal">
 <div class="eyebrow">Technology • Security • Energy • Media</div>
 <h1>Secure it. Power it. Connect it. Build it.</h1>
 <p>Soft Innovations Enterprise delivers practical technology solutions for homes, businesses and institutions. Explore a service category below to view the available services, supporting images and service details.</p>
@@ -49,7 +55,7 @@
 <select name="service" id="service" aria-label="Service" required><option value="">Choose a service</option></select>
 <textarea name="details" rows="4" placeholder="Tell us what you need" aria-label="Additional details"></textarea>
 <button class="btn">Send request</button><p id="status" role="status"></p></form></dialog>
-<footer>Soft Innovations Enterprise<br>Security • Energy • Internet &amp; Wi-Fi • Technical Support • Software • Media<br>For service enquiries, use the request form and provide your contact details.<br>© <span id="year"></span> Soft Innovations Enterprise. All rights reserved.</footer>
+<footer>Soft Innovations Enterprise<br>Security • Energy • Internet &amp; Wi-Fi • Technical Support • Software • Media<br>For service enquiries, use the request form and provide your contact details.<br>© <span id="year"></span> Soft Innovations Enterprise. All rights reserved.<br><a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms of Service</a></footer>
 <script src="config.js"></script>
 <script src="ui.js"></script>
 <script>
@@ -63,13 +69,7 @@ const setMenu = open => { $("nav").classList.toggle("open", open); $("menu").set
 $("menu").onclick = () => setMenu(!$("nav").classList.contains("open"));
 $("theme").onclick = toggleTheme;
 $("nav").onclick = e => { if (e.target.closest("a,button")) setMenu(false); };
-function openRequest(service) {
-  $("info").close(); 
-  $("service").value = service || "";
-  $("status").textContent = ""; 
-  applySignedIn();
-  $("apply").showModal();
-}
+function openRequest(service) { $("info").close(); $("service").value = service || ""; $("status").textContent = ""; applySignedIn(); $("apply").showModal(); }
 function showCategory([icon, name, intro, services]) {
   $("dialogTitle").textContent = name; $("dialogIntro").textContent = intro; $("items").innerHTML = "";
   $("detail").innerHTML = "<h3>Select a service to view its details</h3>";
@@ -134,8 +134,7 @@ if ("IntersectionObserver" in window) {
 function applySignedIn() {
   if (!credential) return;
   const part = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-  const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
-  const user = JSON.parse(new TextDecoder().decode(bytes));
+  const user = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0))));
   const f = $("form").elements;
   f.name.value = user.name || "";
   f.email.value = user.email;
