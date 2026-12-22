@@ -62,7 +62,13 @@ const setMenu = open => { $("nav").classList.toggle("open", open); $("menu").set
 $("menu").onclick = () => setMenu(!$("nav").classList.contains("open"));
 $("theme").onclick = toggleTheme;
 $("nav").onclick = e => { if (e.target.closest("a,button")) setMenu(false); };
-function openRequest(service) { $("info").close(); $("service").value = service || ""; $("status").textContent = ""; $("apply").showModal(); }
+function openRequest(service) {
+  $("info").close(); 
+  $("service").value = service || "";
+  $("status").textContent = ""; 
+  applySignedIn();
+  $("apply").showModal();
+}
 function showCategory([icon, name, intro, services]) {
   $("dialogTitle").textContent = name; $("dialogIntro").textContent = intro; $("items").innerHTML = "";
   $("detail").innerHTML = "<h3>Select a service to view its details</h3>";
@@ -94,7 +100,7 @@ if (GOOGLE_CLIENT_ID) {
   s.onload = () => {
     google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: r => {
       credential = r.credential;
-      $("status").textContent = "Signed in with Google.";
+      applySignedIn();
     }});
     $("google").innerHTML = "";
     google.accounts.id.renderButton($("google"), {theme:"outline", width:240});
@@ -112,6 +118,7 @@ $("form").onsubmit = async e => {
   try {
     const { ref } = await api("/api/applications", {...Object.fromEntries(new FormData(form)), credential});
     form.reset();
+    applySignedIn();
     status.textContent = "Request sent. Save your reference to track it: " + ref;
   } catch (err) {
     status.textContent = err.status ? err.message : "Your request was not sent. Check your connection.";
