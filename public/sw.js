@@ -17,7 +17,7 @@ const APP_SHELL = [
   "/ui.js",
   "/pwa.js",
   "/manifest.webmanifest",
-  "/assets/pwa-icon.svg"
+  "/assets/logo.png"
 ];
 
 self.addEventListener("install", event => {
