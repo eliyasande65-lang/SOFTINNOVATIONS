@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Track request | Soft Innovations</title><link rel="stylesheet" href="style.css"></head>
+<body class="sub"><header><a href="index.html">Home</a><strong>Track request</strong><button class="btn" style="width:auto" onclick="toggleTheme()">Theme</button></header>
+<main><section class="page">
+<form id="f"><input name="ref" placeholder="Reference (SI-...)" aria-label="Reference" required>
+<input name="phone" type="tel" placeholder="Phone number used" aria-label="Phone number" required>
+<button class="btn" style="justify-self:center">Check status</button></form><div id="out" aria-live="polite"></div></section></main>
+<footer>Soft Innovations Enterprise</footer>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; e.className = cls || ""; parent.appendChild(e); return e; };
+
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const out = $("out"); out.textContent = "Checking…";
+  try {
+    const r = await api("/api/track", Object.fromEntries(new FormData(e.target)));
+    out.textContent = "";
+    const c = add(out, "div", "", "card item");
+    add(c, "h3", r.service); add(c, "p", r.status, "price");
+    if (r.note) add(c, "p", "Note from our team: " + r.note);
+    add(c, "p", "Sent " + new Date(r.created_at).toLocaleString());
+    add(c, "p", "Updated " + new Date(r.updated_at).toLocaleString());
+  } catch (err) { out.textContent = err.message; }
+};
+</script></body></html>

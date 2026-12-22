@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Staff panel | Soft Innovations</title><link rel="stylesheet" href="style.css"></head>
+<body class="sub"><header><a href="index.html">Home</a><strong>Staff panel</strong><button class="btn" style="width:auto" onclick="toggleTheme()">Theme</button></header>
+<main><section class="page">
+<form id="login"><input id="pw" type="password" placeholder="Staff password" aria-label="Staff password" required>
+<button class="btn" style="justify-self:center">Sign in</button></form>
+<div id="panel" hidden><input id="q" placeholder="Search name, phone, reference or status" aria-label="Search">
+<button class="btn" id="refresh">Refresh</button><button class="btn" id="out">Sign out</button>
+<p id="count"></p><div class="grid" id="list"></div></div><p id="msg" role="status"></p></section></main>
+<footer>Soft Innovations Enterprise</footer>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; e.className = cls || ""; parent.appendChild(e); return e; };
+
+let token = "", rows = [];
+try { token = sessionStorage.token || ""; } catch {}
+function setToken(t) {
+  token = t; try { sessionStorage.token = t; } catch {}
+  $("login").hidden = !!t; $("panel").hidden = !t;
+}
+function fail(e) { if (e.status === 401) setToken(""); $("msg").textContent = e.message; }
+async function load() {
+  try { rows = await api("/api/admin/requests", null, "GET", token); $("msg").textContent = ""; draw(); }
+  catch (e) { fail(e); }
+}
+function draw() {
+  const q = $("q").value.toLowerCase();
+  const found = rows.filter(r => [r.ref, r.name, r.phone, r.service, r.status].join(" ").toLowerCase().includes(q));
+  $("count").textContent = found.length + " request(s)";
+  $("list").textContent = "";
+  found.forEach(r => {
+    const c = add($("list"), "div", "", "card item");
+    add(c, "h3", r.service);
+    add(c, "p", r.name + (r.verified ? " (Google verified)" : ""));
+    add(c, "p", r.phone + " · " + r.email);
+    add(c, "p", r.ref + " · " + new Date(r.created_at).toLocaleString());
+    add(c, "p", r.details);
+    const s = add(c, "select");
+    ["Received","In progress","Completed","Cancelled"].forEach(v => s.add(new Option(v, v, false, v === r.status)));
+    const n = add(c, "input"); n.value = r.note; n.placeholder = "Note the customer will see"; n.maxLength = 500;
+    add(c, "button", "Save", "btn").onclick = async () => {
+      try {
+        await api("/api/admin/requests/" + r.id, { status: s.value, note: n.value }, "PATCH", token);
+        r.status = s.value; r.note = n.value; $("msg").textContent = ""; alert("Saved " + r.ref);
+      } catch (e) { fail(e); alert(e.message); }
+    };
+  });
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try { setToken((await api("/api/admin/login", { password: $("pw").value })).token); $("pw").value = ""; load(); }
+  catch (err) { fail(err); }
+};
+$("q").oninput = draw;
+$("refresh").onclick = load;
+$("out").onclick = () => { setToken(""); $("list").textContent = ""; rows = []; };
+setToken(token); if (token) load();
+</script></body></html>

@@ -1,0 +1,27 @@
+Add these images:
+airtel-5g-router.jpeg
+antivirus.jpeg
+blog-website.jpeg
+business-website.jpeg
+cctv.jpeg
+cctv2.jpeg
+computer-repair.jpeg
+cooker.jpeg
+copier-machine.jpeg
+desktop-app.jpeg
+domain-hosting.jpeg
+ecommerce.jpeg
+epson-printer.jpeg
+fire-extinguisher.jpeg
+laptop.jpeg
+mobile-app.jpeg
+network-installation.jpeg
+photography.jpeg
+pos-system.jpeg
+printer-ink-toner.jpeg
+printer-repair.jpeg
+safaricom-router.jpeg
+school-system.jpeg
+screen-protector.jpeg
+solar-panels.jpeg
+videography.jpeg

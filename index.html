@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Innovations Enterprise | Technology, Security & Media Solutions</title>
+<meta name="description" content="Soft Innovations Enterprise provides CCTV and security, solar, internet and Wi-Fi, computer and printer sales and maintenance, web and app development, hosting, videography and photography services.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soft Innovations Enterprise">
+<meta property="og:description" content="Security, energy, connectivity, technology, software and media solutions.">
+<meta property="og:url" content="https://softinnovations.co.ke">
+<style>
+:root{
+  --bg:#fff;--ink:#10201f;--muted:#526766;--card:#f0f8f8;
+  --cyan:#006064;--cyan-dark:#004f56;--line:#c5dddd;
+  --header-text:#eaffff;--shadow:0 12px 34px #003b4012;
+}
+[data-theme="dark"]{
+  --bg:#071112;--ink:#e9ffff;--muted:#b1c9c9;--card:#102426;
+  --cyan:#72e4e8;--cyan-dark:#003b40;--line:#285356;
+  --header-text:#eaffff;--shadow:0 12px 34px #0006;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;transition:background .25s,color .25s}
+header{
+  position:sticky;top:0;z-index:20;background:var(--cyan-dark);color:var(--header-text);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4%;
+  box-shadow:0 4px 18px #0002
+}
+header img{width:64px;height:54px;object-fit:contain}
+header strong{font-size:clamp(1rem,3vw,1.45rem);text-align:center}
+.icon{background:none;border:0;color:#b5ffff;font-size:1.5rem;width:44px;height:44px;cursor:pointer}
+/* Desktop navigation: a persistent vertical sidebar on the left. */
+nav{
+  position:fixed;top:74px;bottom:0;left:0;width:250px;z-index:19;
+  background:#003b40;color:#d8ffff;display:flex;flex-direction:column;
+  align-items:stretch;gap:4px;padding:18px 12px;overflow-y:auto;
+  box-shadow:4px 0 18px #0002;transform:none;visibility:visible;
+}
+nav a,nav button{
+  display:block;width:100%;color:#d8ffff;padding:12px 14px;text-align:left;
+  text-decoration:none;background:none;border:0;border-radius:8px;
+  font:inherit;cursor:pointer
+}
+nav a:hover,nav button:hover{background:#ffffff18}
+main{margin-left:250px;overflow:hidden}
+section{width:min(1120px,92%);margin:auto;padding:58px 0}
+.hero{padding:76px 0 48px;text-align:center}
+.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(2.1rem,7vw,4.1rem);line-height:1.12;margin:12px 0 18px}
+h2{font-size:clamp(1.55rem,4vw,2.25rem);color:var(--cyan);margin-bottom:14px}
+h3{color:var(--cyan);margin-bottom:8px}
+p{color:var(--muted)}
+.hero p{max-width:760px;margin:0 auto;font-size:1.08rem}
+.btn{
+  display:inline-block;min-width:190px;margin:10px 5px;padding:13px 18px;
+  border:2px solid var(--cyan);border-radius:9px;background:var(--cyan);
+  color:#fff;font:700 1rem "Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer;
+  transition:transform .18s,box-shadow .2s
+}
+.btn:hover{box-shadow:0 7px 22px #00808044;transform:translateY(-2px)}
+.btn.secondary{background:transparent;color:var(--cyan)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));margin:26px 0}
+.cat{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;color:var(--ink);
+  cursor:pointer;padding:23px 16px;text-align:left;min-height:150px;
+  box-shadow:var(--shadow);transition:transform .2s,border-color .2s
+}
+.cat:hover{transform:translateY(-5px);border-color:var(--cyan)}
+.cat .symbol{display:block;color:var(--cyan);font-size:2rem;margin-bottom:8px;height:38px}.cat .ico{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cat strong{display:block;font-size:1.08rem}
+.cat small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.content-panel,.card,.workflow-step{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;padding:24px;
+  box-shadow:var(--shadow)
+}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:22px}
+.intro-grid p{margin-top:7px}
+.service-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:22px}
+.service-list article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;text-align:left}
+.service-list ul{padding-left:20px;color:var(--muted)}
+.service-list li{margin:5px 0}
+.workflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:22px}
+.workflow-step{text-align:left}
+.workflow-step strong{display:block;color:var(--cyan);font-size:1.05rem}
+.price{font-weight:800;color:var(--cyan)}
+dialog{
+  margin:auto;width:min(850px,95%);max-height:90vh;overflow:auto;
+  border:2px solid var(--cyan);border-radius:18px;padding:25px 20px;
+  background:var(--bg);color:var(--ink);text-align:center
+}
+dialog[open]{animation:pop .22s}
+dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.close{float:right;background:none;border:0;color:var(--cyan);font-size:1.8rem;cursor:pointer;width:42px;height:42px}
+dialog h2{margin:4px 45px 18px}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:20px 0}
+.tile{
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+  padding:12px;text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,transform .2s
+}
+.tile:hover,.tile.selected{border-color:var(--cyan);transform:translateY(-2px)}
+.tile strong{display:block;color:var(--cyan);margin:7px 0 3px}
+.tile small{display:block;color:var(--muted)}
+.tile img{width:100%;height:125px;object-fit:cover;border-radius:8px;background:#dceeee}
+.image-link{display:block;overflow-wrap:anywhere;font-size:.75rem;color:var(--cyan);margin-top:7px;text-decoration:underline}
+.detail-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;text-align:left;margin-top:15px}
+.detail-panel p{margin:7px 0}
+.detail-panel .btn{min-width:150px}
+form{display:grid;gap:12px;width:min(540px,100%);margin:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+input,select,textarea{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid #00bcd4;outline-offset:3px}
+footer{background:#003b40;color:#d8ffff;text-align:center;padding:30px 5%;margin-top:30px}
+footer p{color:#c3e8e8;margin-top:6px}
+footer a{color:#b5ffff}
+.js .reveal{opacity:0;transform:translateY(20px);transition:.6s}
+.js .reveal.in{opacity:1;transform:none}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+@media(max-width:760px){
+  nav{
+    top:0;bottom:0;left:0;width:min(82vw,300px);padding:82px 14px 18px;
+    transform:translateX(-105%);visibility:hidden;
+    transition:transform .28s ease,visibility .28s ease;
+    box-shadow:8px 0 28px #0005
+  }
+  nav.open{transform:translateX(0);visibility:visible}
+  main{margin-left:0}
+  header{position:sticky}
+  #menu{display:inline-flex;align-items:center;justify-content:center;z-index:21}
+}
+@media(min-width:761px){
+  #menu{display:none}
+}
+@media(max-width:600px){
+  header{padding:8px 3%;gap:6px}header img{width:45px;height:42px}
+  section{padding:42px 0}.hero{padding-top:55px}
+  .cat{min-height:125px;padding:18px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="icon" id="menu" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <img src="assets/logo.png" alt="Soft Innovations Enterprise logo" onerror="this.style.display='none'">
+  <strong>Soft Innovations Enterprise</strong>
+  <button class="icon" id="theme" aria-label="Switch light or dark theme">◐</button>
+</header>
+<nav id="nav" aria-label="Main navigation">
+  <a href="#services">Services</a><a href="#about">About us</a>
+  <a href="#contact">Contact / Request</a>
+</nav>
+
+<main>
+<section class="hero reveal">
+  <div class="eyebrow">Technology • Security • Energy • Media</div>
+  <h1>Secure it. Power it. Connect it. Build it.</h1>
+  <p>Soft Innovations Enterprise delivers practical technology solutions for homes, businesses and institutions. Explore a service category below to view the available services, supporting images and service details.</p>
+  <a class="btn" href="#services">Explore our services</a>
+  <button class="btn secondary" id="askTop">Request a service</button>
+</section>
+
+<section id="services" class="reveal">
+  <h2>Our services</h2>
+  <p>Select any category to view its services. Select an individual service to see its description and image link.</p>
+  <div class="grid" id="cats"></div>
+</section>
+
+<section id="about" class="reveal">
+  <h2>Solutions designed around your needs</h2>
+  <p>We bring security, connectivity, hardware support, software development and creative media services together under one roof. Whether you need a single installation, equipment maintenance or a complete digital product, our goal is to provide a clear process and a solution suited to your requirements.</p>
+  <div class="intro-grid">
+    <article class="content-panel"><h3>Reliable technical support</h3><p>From CCTV and network installation to computer and printer diagnosis, we help clients set up, maintain and improve the technology they depend on.</p></article>
+    <article class="content-panel"><h3>Digital products and development</h3><p>We develop websites, business systems, mobile applications and desktop applications. We can also assist with domain registration and website hosting arrangements.</p></article>
+    <article class="content-panel"><h3>Practical solutions for homes and businesses</h3><p>Our services cover security, solar energy, internet access, equipment sales, repairs and visual media production. Contact us with your requirements for a suitable recommendation and quotation.</p></article>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Service information</h2>
+  <p>Below is a more detailed overview of the work covered by our service categories.</p>
+  <div class="service-list">
+    <article><h3>Security solutions</h3><ul><li>CCTV camera installation and setup.</li><li>CCTV enquiries and system consultations.</li><li>Fire extinguisher sales and repair.</li><li>Antivirus software installation; fees vary by software and requirements.</li></ul></article>
+    <article><h3>Energy solutions</h3><ul><li>Solar panel solutions for customers seeking an alternative or supplementary power source.</li><li>System requirements and pricing are assessed according to the installation.</li></ul></article>
+    <article><h3>Internet and Wi-Fi</h3><ul><li>5G Airtel and Safaricom router options.</li><li>Router setup, Wi-Fi installation and network configuration.</li><li>Installation and networking support for homes and businesses.</li></ul></article>
+    <article><h3>Sales and technical solutions</h3><ul><li>Printer toners, inks, CCTV cameras and copier machines.</li><li>Epson products, screen protectors, laptops and cookers.</li><li>Printer diagnosis and servicing.</li><li>Desktop and laptop diagnosis, maintenance and servicing.</li></ul></article>
+    <article><h3>Web, mobile and desktop development</h3><ul><li>POS terminals and business portfolio websites.</li><li>School management systems, blogs and e-commerce platforms.</li><li>Basic online/offline mobile applications, prepared for Play Store hosting where applicable.</li><li>Personal Android and Apple app development.</li><li>Desktop applications using Python and C++.</li></ul></article>
+    <article><h3>Domains and hosting</h3><ul><li><span class="price">.com — KSh 1,655/year</span></li><li><span class="price">.co.ke — KSh 866/year</span></li><li>.net, .online and .org — request a current quotation.</li><li>Domain hosting and setup for your website.</li></ul></article>
+    <article><h3>Videography and photography</h3><ul><li>Basic videography package — <span class="price">KSh 13,000</span>.</li><li>Silver videography package — <span class="price">KSh 35,000</span>.</li><li>Gold videography package — <span class="price">KSh 70,000</span>.</li><li>Photography services — contact us for details and a quotation.</li></ul></article>
+  </div>
+</section>
+
+
+
+<section id="contact" class="reveal">
+  <h2>Ready to get started?</h2>
+  <p>Send us a service request with a short explanation of what you need. Our team can review the details and follow up with you.</p>
+  <button class="btn" id="askBottom">Apply / Request a service</button>
+</section>
+</main>
+
+<dialog id="info" aria-labelledby="dialogTitle">
+  <button class="close" id="closeInfo" aria-label="Close">×</button>
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogIntro"></p>
+  <div class="tiles" id="items"></div>
+  <div class="detail-panel" id="detail" aria-live="polite">
+    <h3>Select a service to view its details</h3>
+    <p>Its description, image preview and image URL will appear here.</p>
+  </div>
+</dialog>
+
+<dialog id="apply" aria-labelledby="applyTitle">
+  <button class="close" id="closeApply" aria-label="Close">×</button>
+  <h2 id="applyTitle">Request a service</h2>
+  <form id="form">
+    <div id="google"><button type="button" class="btn secondary" id="gbtn">Sign in with Google</button></div>
+    <input name="name" placeholder="Your name" aria-label="Your name" required>
+    <input name="email" type="email" placeholder="Email address" aria-label="Email address" required>
+    <input name="phone" type="tel" placeholder="Phone number" aria-label="Phone number" required>
+    <select name="service" id="service" aria-label="Service" required><option value="">Choose a service</option></select>
+    <textarea name="details" rows="4" placeholder="Tell us what you need" aria-label="Additional details"></textarea>
+    <button class="btn" type="submit">Send request</button>
+    <p id="status" role="status"></p>
+  </form>
+</dialog>
+
+<footer>
+  <strong>Soft Innovations Enterprise</strong>
+  <p>Security • Energy • Internet & Wi-Fi • Technical Support • Software • Media</p>
+  <p>For service enquiries, use the request form above and provide your contact details.</p>
+  <p>© <span id="year"></span> Soft Innovations Enterprise. All rights reserved.</p>
+</footer>
+
+<script>
+document.documentElement.classList.add("js");
+
+// Add your live backend URL and Google OAuth client ID before enabling these integrations.
+const API_URL = "https://localhost:8787";          // Example: https://your-backend.onrender.com
+const GOOGLE_CLIENT_ID = "1024335232460-spgvecue31lhnntl25lfvvvjcqa5scdv.apps.googleusercontent.com"; // Google Cloud Console OAuth client ID
+
+const $ = id => document.getElementById(id);
+let credential = null;
+$("year").textContent = new Date().getFullYear();
+
+const DATA = [
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>', name:"Security solutions",
+    intro:"Protect homes, offices and business premises with security equipment, installation and software support.",
+    services:[
+      {name:"CCTV installation",image:"assets/images/cctv.jpeg",description:"CCTV camera installation and setup for homes, shops, offices and other premises. The system layout and equipment can be discussed according to the site."},
+      {name:"CCTV inquiry",image:"assets/images/cctv2.jpeg",description:"Ask about CCTV cameras, recording systems, installation requirements and suitable security options."},
+      {name:"Fire extinguisher sales and repair",image:"assets/images/fire-extinguisher.jpeg",description:"Fire extinguisher sales and repair services. Contact us with the extinguisher type and the service you require."},
+      {name:"Antivirus software installation",image:"assets/images/antivirus.jpeg",note:"Installation fees vary",description:"Installation assistance for antivirus software. Fees vary depending on the software and the customer's requirements."}
+    ]
+  },
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>',name:"Energy solutions",
+    intro:"Solar energy options for customers looking for power solutions for homes and businesses.",
+    services:[
+      {name:"Solar panels",image:"assets/images/solar-panels.jpeg",description:"Solar panel solutions. System sizing, components and installation costs depend on the power needs and site requirements."}
+    ]
+  },
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0M12 20h.01"/></svg>',name:"Internet and Wi-Fi",
+    intro:"Router options, internet connectivity setup and networking installation.",
+    services:[
+      {name:"Airtel 5G router",image:"assets/images/airtel-5g-router.jpeg",description:"Airtel 5G router option. Availability, coverage and package details should be confirmed for your location."},
+      {name:"Safaricom router",image:"assets/images/safaricom-router.jpeg",description:"Safaricom router option. Ask about available devices, connectivity packages and setup."},
+      {name:"Installation and networking",image:"assets/images/network-installation.jpeg",description:"Wi-Fi setup, router configuration and networking installation for homes, offices and business premises."}
+    ]
+  },
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM7 21h10M12 17v4M7 8h4M7 12h8"/></svg>',name:"Sales and technical solutions",
+    intro:"Selected technology products, equipment sales, diagnosis and maintenance.",
+    services:[
+      {name:"Printer toners and inks",image:"assets/images/printer-ink-toner.jpeg",description:"Sales enquiries for printer toners and ink supplies. Share your printer model to help identify a compatible item."},
+      {name:"CCTV cameras",image:"assets/images/cctv.jpeg",description:"CCTV camera sales enquiries for security installations and replacement requirements."},
+      {name:"Copier machines",image:"assets/images/copier-machine.jpeg",description:"Copier machine sales enquiries for offices, schools and businesses."},
+      {name:"Epson products",image:"assets/images/epson-printer.jpeg",description:"Enquire about Epson printers and related products. Product availability and pricing can be confirmed on request."},
+      {name:"Screen protectors",image:"assets/images/screen-protector.jpeg",description:"Screen protector sales enquiries. Provide your device model to check compatibility."},
+      {name:"Laptops",image:"assets/images/laptop.jpeg",description:"Laptop sales enquiries for personal, school and business use."},
+      {name:"Cookers",image:"assets/images/cooker.jpeg",description:"Cooker sales enquiries. Contact us for available options and pricing."},
+      {name:"Printer diagnosis and service",image:"assets/images/printer-repair.jpeg",description:"Printer troubleshooting, diagnosis and servicing. Describe the printer model and fault when submitting a request."},
+      {name:"Desktop and laptop service",image:"assets/images/computer-repair.jpeg",description:"Desktop and laptop diagnosis, maintenance and servicing for common hardware and software issues."}
+    ]
+  },
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',name:"Web development and hosting",
+    intro:"Websites, business systems, mobile applications, desktop applications and domain hosting.",
+    services:[
+      {name:"POS terminals",image:"assets/images/pos-system.jpeg",description:"Development of point-of-sale applications to support business sales and transaction workflows."},
+      {name:"Business portfolio websites",image:"assets/images/business-website.jpeg",description:"Professional websites that introduce your business, services, contact information and portfolio."},
+      {name:"School management systems",image:"assets/images/school-system.jpeg",description:"School management system development based on the institution's administrative and operational requirements."},
+      {name:"Blog pages",image:"assets/images/blog-website.jpeg",description:"Blog and publishing websites for sharing articles, updates and other content."},
+      {name:"E-commerce platforms",image:"assets/images/ecommerce.jpeg",description:"Online stores for presenting products and supporting customer orders and business workflows."},
+      {name:"Basic online/offline mobile apps",image:"assets/images/mobile-app.jpeg",description:"Basic mobile applications with online or offline functionality, prepared for Play Store hosting where applicable."},
+      {name:"Personal Android and Apple apps",image:"assets/images/mobile-app.jpeg",description:"Personal mobile application development for Android and Apple platforms, subject to project requirements."},
+      {name:"Desktop applications using Python/C++",image:"assets/images/desktop-app.jpeg",description:"Desktop application development using Python or C++, based on the intended features and operating environment."},
+      {name:"Domain hosting: .com",image:"assets/images/domain-hosting.jpeg",note:"KSh 1,655 per year",description:"Domain registration/hosting for .com websites. Listed price: KSh 1,655 per year. Confirm current availability before payment."},
+      {name:"Domain hosting: .co.ke",image:"assets/images/domain-hosting.jpeg",note:"KSh 866 per year",description:"Domain registration/hosting for .co.ke websites. Listed price: KSh 866 per year. Confirm current availability before payment."},
+      {name:"Domain hosting: .net",image:"assets/images/domain-hosting.jpeg",note:"Ask for price",description:"Enquire about .net domain registration and hosting pricing."},
+      {name:"Domain hosting: .online",image:"assets/images/domain-hosting.jpeg",note:"Ask for price",description:"Enquire about .online domain registration and hosting pricing."},
+      {name:"Domain hosting: .org",image:"assets/images/domain-hosting.jpeg",note:"Ask for price",description:"Enquire about .org domain registration and hosting pricing."}
+    ]
+  },
+  {
+    icon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></svg>',name:"Videography and photography",
+    intro:"Videography packages and photography services for personal, business and event needs.",
+    services:[
+      {name:"Basic videography",image:"assets/images/videography.jpeg",note:"KSh 13,000",description:"Basic videography package. Listed price: KSh 13,000. Contact us to confirm the package scope and schedule."},
+      {name:"Silver videography",image:"assets/images/videography.jpeg",note:"KSh 35,000",description:"Silver videography package. Listed price: KSh 35,000. Contact us to confirm the package scope and schedule."},
+      {name:"Gold videography",image:"assets/images/videography.jpeg",note:"KSh 70,000",description:"Gold videography package. Listed price: KSh 70,000. Contact us to confirm the package scope and schedule."},
+      {name:"Photography",image:"assets/images/photography.jpeg",note:"Ask for price",description:"Photography services. Share the type of photography, location and date to request a quotation."}
+    ]
+  }
+];
+
+function setMenu(open){
+  $("nav").classList.toggle("open",open);
+  $("menu").setAttribute("aria-expanded",String(open));
+}
+$("menu").addEventListener("click",()=>setMenu(!$("nav").classList.contains("open")));
+$("theme").addEventListener("click",()=>{
+  document.documentElement.dataset.theme =
+    document.documentElement.dataset.theme === "dark" ? "" : "dark";
+});
+$("nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+
+function openRequest(service=""){
+  $("info").close();
+  setMenu(false);
+  $("service").value=service;
+  $("status").textContent="";
+  $("apply").showModal();
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function showService(service,button){
+  document.querySelectorAll(".tile").forEach(tile=>tile.classList.remove("selected"));
+  button.classList.add("selected");
+  const image=service.image || "assets/images/service-placeholder.jpeg";
+  $("detail").innerHTML=`
+    <h3>${escapeHTML(service.name)}</h3>
+    <p>${escapeHTML(service.description || "Contact us for more information about this service.")}</p>
+    ${service.note ? `<p><strong>${escapeHTML(service.note)}</strong></p>` : ""}
+    <img src="${escapeHTML(image)}" alt="${escapeHTML(service.name)} image"
+      style="display:block;width:min(100%,420px);max-height:260px;object-fit:cover;border-radius:10px;margin:14px auto"
+      onerror="this.style.display='none'">
+    <a class="image-link" href="${escapeHTML(image)}" target="_blank" rel="noopener">Open image: ${escapeHTML(image)}</a>
+    <button class="btn" type="button" id="requestSelected">Request this service</button>`;
+  $("requestSelected").addEventListener("click",()=>openRequest(service.name));
+}
+function showCategory(category){
+  setMenu(false);
+  $("dialogTitle").textContent=category.name;
+  $("dialogIntro").textContent=category.intro;
+  $("items").innerHTML="";
+  $("detail").innerHTML="<h3>Select a service to view its details</h3><p>The full description, image preview and image URL will appear here.</p>";
+
+  category.services.forEach(service=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="tile";
+    const image=service.image || "assets/images/service-placeholder.jpeg";
+    button.innerHTML=`
+      <img src="${escapeHTML(image)}" alt="${escapeHTML(service.name)}"
+        onerror="this.style.display='none'">
+      <strong>${escapeHTML(service.name)}</strong>
+      ${service.note?`<small>${escapeHTML(service.note)}</small>`:""}
+      <a class="image-link" href="${escapeHTML(image)}" target="_blank" rel="noopener">Image: ${escapeHTML(image)}</a>`;
+    // Keep the tile selectable while allowing the image URL to open separately.
+    button.addEventListener("click",event=>{
+      if(event.target.closest("a")) return;
+      showService(service,button);
+    });
+    $("items").appendChild(button);
+
+    const option=new Option(service.name,service.name);
+    $("service").add(option);
+  });
+  $("info").showModal();
+}
+
+DATA.forEach(category=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="cat";
+  button.innerHTML=`<span class="symbol" aria-hidden="true">${category.icon}</span>
+    <strong>${escapeHTML(category.name)}</strong><small>${escapeHTML(category.intro)}</small>`;
+  button.addEventListener("click",()=>showCategory(category));
+  $("cats").appendChild(button);
+
+  const navButton=document.createElement("button");
+  navButton.type="button";
+  navButton.textContent=category.name;
+  navButton.addEventListener("click",()=>showCategory(category));
+  $("nav").appendChild(navButton);
+});
+
+$("askTop").addEventListener("click",()=>openRequest());
+$("askBottom").addEventListener("click",()=>openRequest());
+$("closeInfo").addEventListener("click",()=>$("info").close());
+$("closeApply").addEventListener("click",()=>$("apply").close());
+[$("info"),$("apply")].forEach(dialog=>{
+  dialog.addEventListener("click",event=>{
+    if(event.target===dialog) dialog.close();
+  });
+});
+
+if(GOOGLE_CLIENT_ID){
+  const script=document.createElement("script");
+  script.src="https://accounts.google.com/gsi/client";
+  script.onload=()=>{
+    google.accounts.id.initialize({
+      client_id:GOOGLE_CLIENT_ID,
+      callback:response=>{
+        credential=response.credential;
+        $("status").textContent="Signed in with Google.";
+      }
+    });
+    $("google").innerHTML="";
+    google.accounts.id.renderButton($("google"),{theme:"outline",size:"large",width:240});
+  };
+  document.head.appendChild(script);
+}else{
+  $("gbtn").addEventListener("click",()=>{
+    $("status").textContent="Google sign-in is not configured yet.";
+  });
+}
+
+$("form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const status=$("status");
+  if(!API_URL){
+    status.textContent="Online requests are not connected yet. Your request was not sent.";
+    return;
+  }
+  status.textContent="Sending request…";
+  try{
+    const response=await fetch(API_URL.replace(/\/$/,"")+"/api/applications",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        ...Object.fromEntries(new FormData(form).entries()),
+        credential
+      })
+    });
+    if(!response.ok) throw new Error("Request failed");
+    form.reset();
+    credential=null;
+    status.textContent="Request sent successfully. Our staff will contact you.";
+  }catch(error){
+    status.textContent="Your request was not sent. Check your connection and try again.";
+  }
+});
+
+// Reveal-on-scroll animation, with a fallback for browsers without IntersectionObserver.
+const revealItems=document.querySelectorAll(".reveal");
+if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
+      }
+    });
+  },{threshold:.08});
+  revealItems.forEach(item=>observer.observe(item));
+}else{
+  revealItems.forEach(item=>item.classList.add("in"));
+}
+</script>
+</body>
+</html>
