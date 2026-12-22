@@ -38,10 +38,49 @@
       slow = setTimeout(() => text.textContent = "Still working, the server is taking longer than usual", 8000);
     }
     const shown = new Promise(done => setTimeout(done, 700));
-    try { return await send(...args); }
+    let result;
+    try { result = await send(...args); }
     finally {
       await shown;
       if (--pending === 0) { clearTimeout(slow); busy.close(); }
     }
+    if (args[0] === "/api/applications") receipt(result.ref, args[1].email);
+    return result;
   };
+
+  // Reference card shown after a request is sent
+  const extra = document.createElement("style");
+  extra.textContent = `#receipt{margin:auto;width:min(440px,94%);padding:28px 20px;border:2px solid var(--cyan);border-radius:20px;background:var(--bg);color:var(--ink);text-align:center;animation:drop .4s}
+  #receipt::backdrop{background:#001416cc;backdrop-filter:blur(6px)}
+  .tick{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;background:#0a8f6a;display:grid;place-items:center}
+  .tick svg{width:36px;fill:none;stroke:#fff;stroke-width:3}
+  .code{width:100%;margin:14px 0;padding:16px;border:2px dashed var(--cyan);border-radius:12px;background:var(--card);color:var(--cyan);font:800 1.5rem monospace;cursor:pointer;user-select:all}`;
+  document.head.appendChild(extra);
+  function receipt(ref, email) {
+    const d = document.createElement("dialog");
+    d.id = "receipt";
+    d.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><h2>Request sent</h2><p>Your tracking number. Tap it to copy.</p><button type="button" class="code"></button><p role="status"></p><a class="btn">Resend to my email</a><a class="btn secondary" href="track.html">Track request</a><button type="button" class="btn secondary">Close</button>';
+    const code = d.querySelector(".code");
+    code.textContent = ref;
+    code.onclick = async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(ref); } catch { ok = false; }
+      d.querySelector("[role=status]").textContent = ok ? "Copied" : "Select the number and copy it";
+    };
+    d.querySelector("a").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Soft Innovations tracking number " + ref) + "&body=" + encodeURIComponent("Tracking number: " + ref + "\nTrack it at " + new URL("track.html", location.href));
+    d.querySelector("button.btn").onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.appendChild(d);
+    d.showModal();
+  }
+
+  // Anonymous visit counter and "online now" signal (not sent from the staff panel)
+  if (!location.pathname.includes("admin")) {
+    let id = Math.random().toString(36).slice(2);
+    try { id = sessionStorage.vid || (sessionStorage.vid = id); } catch {}
+    const page = location.pathname.includes("track") ? "track" : "home";
+    const beat = view => fetch(API_URL + "/api/beat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, page, view }) }).catch(() => {});
+    beat(true);
+    setInterval(() => document.hidden || beat(false), 30000);
+  }
 })();
