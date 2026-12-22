@@ -138,3 +138,49 @@ main,body:not(.sub) footer{margin-left:258px}
 .pwa-install:hover{background:#bffafa}
 .pwa-install[hidden]{display:none!important}
 @media(max-width:520px){.pwa-install{min-height:36px;padding:7px 9px;font-size:.75rem}}
+
+
+/* Roomier mobile header: larger menu control and clearer page heading */
+@media(max-width:760px){
+  header{
+    min-height:82px;
+    height:auto;
+    gap:12px;
+    padding:12px 16px;
+  }
+  #menu{
+    flex:0 0 54px;
+    width:54px;
+    height:54px;
+    min-width:54px;
+    padding:10px;
+    border:1px solid #b5ffff70;
+    border-radius:12px;
+    background:#ffffff12;
+  }
+  #menu .side-icon{
+    width:31px;
+    height:31px;
+    flex:0 0 31px;
+    stroke-width:2.1;
+  }
+  header strong{
+    font-size:clamp(1.12rem,4.8vw,1.5rem);
+    line-height:1.2;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .sub header strong{
+    text-align:left;
+  }
+  header .brand-home img{
+    width:76px;
+    height:60px;
+  }
+}
+@media(max-width:380px){
+  header{padding:10px 12px;gap:9px}
+  #menu{flex-basis:50px;width:50px;height:50px;min-width:50px}
+  #menu .side-icon{width:28px;height:28px;flex-basis:28px}
+  header strong{font-size:1.08rem}
+}
