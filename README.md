@@ -13,3 +13,19 @@
 - Add your logo as `public/assets/logo.png`.
 
 Staff panel: `/admin.html`. Use a long ADMIN_PASSWORD and a random JWT_SECRET.
+
+## Public website pages
+The Cloudflare Pages/Workers static site is served from `public/`.
+
+- `index.html` — home
+- `services.html` — service directory
+- `security-energy.html` — security and energy
+- `technology.html` — internet, hardware and support
+- `software.html` — software development and hosting
+- `media.html` — videography and photography
+- `about-contact.html` — company profile and service request form
+- `track.html` — request tracking
+
+Privacy policy and terms are linked from the footer. The staff dashboard remains at `/admin.html`.
+Shared sidebar navigation is in `public/navigation.js`; shared styles are in `public/style.css`.
+The browser icon is `public/assets/favicon.png` (the older `favicon.ico` file contains PNG data, so pages now reference the correctly named PNG).
