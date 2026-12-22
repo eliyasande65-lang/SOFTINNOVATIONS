@@ -37,7 +37,7 @@
     menu.innerHTML=icon('menu'); header.insertBefore(menu,header.firstChild);
   }
   const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');};
-  menu.addEventListener('click',()=>{const open=!nav.classList.contains('open');nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));});
+  if(!menu.onclick)menu.addEventListener('click',()=>{const open=!nav.classList.contains('open');nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));});
   nav.addEventListener('click',e=>{if(e.target.closest('a'))close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
   // Add matching line icons to existing navigation links and dynamically-created category entries.
