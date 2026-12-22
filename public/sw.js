@@ -1,4 +1,4 @@
-const CACHE_NAME = "soft-innovations-v1";
+const CACHE_NAME = "soft-innovations-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -17,7 +17,8 @@ const APP_SHELL = [
   "/ui.js",
   "/pwa.js",
   "/manifest.webmanifest",
-  "/assets/logo.png"
+  "/assets/logo.png",
+  "/assets/app-icon.svg"
 ];
 
 self.addEventListener("install", event => {
