@@ -1,4 +1,4 @@
-const API_URL = "https://softinnovations.onrender.com/"
+const API_URL = "https://softinnovations.onrender.com"
 const GOOGLE_CLIENT_ID = "1024335232460-spgvecue31lhnntl25lfvvvjcqa5scdv.apps.googleusercontent.com";
 async function api(path, body, method, token) {
   const res = await fetch(API_URL + path, {
