@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Track request | Soft Innovations</title><link rel="stylesheet" href="style.css"></head>
+<meta name="robots" content="noindex"><title>Track request | Soft Innovations</title><link rel="stylesheet" href="style.css"><link rel="icon" href="/assets/favicon.ico?v=3" type="image/png" sizes="512x519"><link rel="shortcut icon" href="/assets/favicon.ico?v=3" type="image/png">
+</head>
 <body class="sub"><header><a href="index.html">Home</a><strong>Track request</strong><button class="btn" style="width:auto" onclick="toggleTheme()">Theme</button></header>
 <main><section class="page">
 <form id="f"><input name="ref" placeholder="Reference (SI-...)" aria-label="Reference" required>
@@ -26,4 +27,5 @@ $("f").onsubmit = async e => {
     add(c, "p", "Updated " + new Date(r.updated_at).toLocaleString());
   } catch (err) { out.textContent = err.message; }
 };
-</script><script src="navigation.js"></script>\n</body></html>
+</script><script src="navigation.js"></script>
+</body></html>
