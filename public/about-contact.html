@@ -3,4 +3,12 @@ let credential=null;
 if(GOOGLE_CLIENT_ID){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{credential=r.credential;applySignedIn();}});google.accounts.id.renderButton(document.getElementById("google"),{theme:"outline",size:"large",width:240});};document.head.appendChild(s);}else{document.getElementById("gbtn").onclick=()=>document.getElementById("status").textContent="Google sign-in is not configured yet.";}
 function applySignedIn(){if(!credential)return;const part=credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const user=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part),c=>c.charCodeAt(0))));const f=document.getElementById("form").elements;f.name.value=user.name||"";f.email.value=user.email;f.name.hidden=!!user.name;f.email.hidden=true;document.getElementById("google").hidden=true;document.getElementById("status").textContent="Signed in as "+user.email;}
 document.getElementById("form").onsubmit=async e=>{e.preventDefault();const form=e.target,status=document.getElementById("status"),button=form.querySelector("button[type=submit]");button.disabled=true;status.textContent="Sending…";try{const {ref}=await api("/api/applications",{...Object.fromEntries(new FormData(form)),credential});form.reset();credential=null;status.textContent="Request sent. Save your reference to track it: "+ref;}catch(err){status.textContent=err.status?err.message:"Your request was not sent. Check your connection and try again.";}button.disabled=false;};
+</script><script>
+(() => {
+ const select = document.getElementById('service');
+ const requested = new URLSearchParams(location.search).get('service');
+ if (!select || !requested) return;
+ const option = Array.from(select.options).find(o => o.value === requested || o.textContent.trim() === requested);
+ if (option) { select.value = option.value; select.dispatchEvent(new Event('change', {bubbles:true})); }
+})();
 </script></body></html>
