@@ -60,3 +60,26 @@ main,body:not(.sub) footer{margin-left:258px}
   #menu{display:inline-flex}
 }
 @media(min-width:761px){#menu{display:inline-flex}}
+
+/* Multi-page company website layout */
+.brand-home{display:flex;align-items:center}.brand-home img{width:58px;height:52px;object-fit:contain}
+.page-hero{width:100%;padding:76px 6% 58px;background:linear-gradient(135deg,#003b40,#006064);color:#efffff;text-align:left}
+.page-hero h1{max-width:900px;color:#fff}.page-hero p{max-width:780px;color:#d4eeee;font-size:1.08rem}.page-hero .eyebrow{color:#a9ffff}
+.section-intro{max-width:780px;margin:0 auto 22px}
+.feature-card,.price-card,.contact-note{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:23px;text-align:left;box-shadow:0 7px 22px #002b2b0b}
+.feature-card{display:flex;flex-direction:column;align-items:flex-start;min-height:190px}
+.feature-card h3,.price-card h3,.contact-note h3{color:var(--cyan)}
+.feature-card p,.price-card p,.contact-note p{margin-bottom:14px}
+.feature-card .text-link{margin-top:auto}
+.feature-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:12px;color:var(--cyan);background:#00a6a622;border-radius:12px}
+.feature-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.text-link{display:inline-block;color:var(--cyan);font-weight:800;text-decoration:none}.text-link:hover{text-decoration:underline}
+.split-panel{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.benefit-list{display:grid;gap:10px;text-align:left}.benefit-list p{padding:12px 15px;background:var(--bg);border-radius:9px}
+.home-actions{padding-top:22px;padding-bottom:10px}
+.price-card .price{font-size:1.8rem;font-weight:850;color:var(--cyan);margin:12px 0}.price-card .price small{font-size:.85rem;font-weight:500}
+.contact-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(300px,1.3fr);gap:22px;align-items:start;text-align:left}
+.request-form{width:100%;max-width:none;text-align:left}.request-form input,.request-form select,.request-form textarea{text-align:left}.request-form .btn{justify-self:start}
+.contact-note{position:sticky;top:95px}
+#nav a[aria-current="page"]{background:#ffffff22;color:#fff;border-left:3px solid #9affff}
+@media(max-width:760px){.page-hero{padding:54px 6% 42px}.split-panel,.contact-layout{grid-template-columns:1fr}.contact-note{position:static}.brand-home img{width:42px;height:42px}.feature-card{min-height:0}}
