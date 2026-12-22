@@ -132,3 +132,9 @@ main,body:not(.sub) footer{margin-left:258px}
 .services-frame .feature-icon{width:54px;height:54px;margin:0 0 15px;border:1px solid color-mix(in srgb,var(--cyan) 28%,transparent);border-radius:15px;background:color-mix(in srgb,var(--cyan) 12%,var(--card))}
 .services-frame .feature-icon svg{width:29px;height:29px}
 @media(max-width:760px){.services-frame{padding:7px;border-radius:18px}.services-frame-inner{padding:8px;border-radius:13px}.services-frame .feature-card{min-height:0;padding:20px}.services-frame .feature-icon{width:48px;height:48px}}
+
+/* PWA install action */
+.pwa-install{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-left:auto;padding:8px 14px;border:1px solid #9affff;border-radius:9px;background:#eaffff;color:#003b40;font:750 .86rem "Segoe UI",Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.pwa-install:hover{background:#bffafa}
+.pwa-install[hidden]{display:none!important}
+@media(max-width:520px){.pwa-install{min-height:36px;padding:7px 9px;font-size:.75rem}}
