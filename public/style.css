@@ -107,3 +107,17 @@ main,body:not(.sub) footer{margin-left:258px}
 .progress-steps span.done{border-color:#0a9b80;color:var(--cyan);font-weight:700}
 .progress-steps span.muted{border-color:#b94b4b;color:#b94b4b}
 .cancelled-note{color:#b94b4b;font-weight:650}
+
+/* Larger brand mark and branded, dismissible sidebar header */
+.brand-home img{width:104px;height:68px;object-fit:contain}
+#nav .side-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 17px;margin-bottom:8px;border-bottom:1px solid #ffffff2b}
+#nav .side-brand>a{display:flex;align-items:center;gap:10px;min-width:0;padding:0;color:#eaffff;text-decoration:none;font-size:.76rem;font-weight:850;letter-spacing:.08em}
+#nav .side-brand img{width:66px;height:58px;object-fit:contain;flex:0 0 auto}
+#nav #side-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;min-height:40px;padding:8px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff12;color:#eaffff}
+#nav #side-close .side-icon{width:21px;height:21px}
+@media(max-width:760px){
+ .brand-home img{width:68px;height:56px}
+ #nav .side-brand{padding-bottom:14px}
+ #nav #side-close{display:inline-flex}
+}
+@media(min-width:761px){#nav #side-close{display:none}}
