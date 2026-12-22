@@ -85,3 +85,13 @@ main,body:not(.sub) footer{margin-left:258px}
 @media(max-width:760px){.page-hero{padding:54px 6% 42px}.split-panel,.contact-layout{grid-template-columns:1fr}.contact-note{position:static}.brand-home img{width:42px;height:42px}.feature-card{min-height:0}}
 
 .service-photo{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;margin:0 0 12px}
+
+/* Mobile navigation: closed by default, with an explicit dismissible backdrop. */
+#nav-backdrop{display:none}
+@media(max-width:760px){
+  #nav{transform:translateX(-110%) !important;visibility:hidden !important;pointer-events:none !important}
+  #nav.open{transform:translateX(0) !important;visibility:visible !important;pointer-events:auto !important}
+  #nav-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:29;border:0;background:rgba(0,0,0,.48);cursor:pointer}
+  #menu{position:relative;z-index:40;display:inline-flex !important}
+}
+@media(min-width:761px){#nav-backdrop{display:none!important}#menu{display:none!important}}
