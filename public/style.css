@@ -40,3 +40,23 @@ input,select,textarea{width:100%;padding:12px;font:inherit;text-align:center;bor
 @media(min-width:761px){#menu{display:none}}
 @media(max-width:760px){nav{top:74px;width:min(82vw,300px);transform:translateX(-105%);visibility:hidden;transition:.28s}nav.open{transform:none;visibility:visible}main,footer{margin-left:0}header img{width:45px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}
+
+/* Shared icon-led side navigation on every public page */
+#nav{position:fixed;top:74px;bottom:0;left:0;width:258px;z-index:30;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:20px 13px 26px;background:#003b40;color:#eaffff;overflow-y:auto;box-shadow:5px 0 22px #00141624;transform:translateX(0);visibility:visible}
+#nav a,#nav button{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:10px 13px;border:0;border-radius:9px;background:transparent;color:#d8ffff;text-align:left;text-decoration:none;font:600 .94rem "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .18s,color .18s}
+#nav a:hover,#nav button:hover,#nav a:focus-visible,#nav button:focus-visible{background:#ffffff19;color:#fff}
+#nav .side-icon,.side-icon{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav .side-heading{padding:5px 13px 3px;color:#8ed7d8;font-size:.68rem;font-weight:800;letter-spacing:.14em}
+#nav .side-divider{height:1px;background:#ffffff25;margin:12px 8px 8px}
+#menu{display:inline-flex;align-items:center;justify-content:center;z-index:35}
+main,body:not(.sub) footer{margin-left:258px}
+.sub main,.sub footer{margin-left:258px}
+.sub header{justify-content:flex-start}
+.sub header strong{flex:1;text-align:center}
+@media(max-width:760px){
+  #nav{top:0;bottom:0;left:0;width:min(84vw,310px);padding:88px 14px 22px;transform:translateX(-105%);visibility:hidden;transition:transform .26s ease,visibility .26s ease;box-shadow:9px 0 28px #0006}
+  #nav.open{transform:translateX(0);visibility:visible}
+  main,body:not(.sub) footer,.sub main,.sub footer{margin-left:0}
+  #menu{display:inline-flex}
+}
+@media(min-width:761px){#menu{display:inline-flex}}
