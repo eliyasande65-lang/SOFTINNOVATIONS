@@ -59,7 +59,7 @@ main,body:not(.sub) footer{margin-left:258px}
   main,body:not(.sub) footer,.sub main,.sub footer{margin-left:0}
   #menu{display:inline-flex}
 }
-@media(min-width:761px){#menu{display:inline-flex}}
+@media(min-width:761px){#menu{display:none}}
 
 /* Multi-page company website layout */
 .brand-home{display:flex;align-items:center}.brand-home img{width:58px;height:52px;object-fit:contain}
@@ -83,3 +83,5 @@ main,body:not(.sub) footer{margin-left:258px}
 .contact-note{position:sticky;top:95px}
 #nav a[aria-current="page"]{background:#ffffff22;color:#fff;border-left:3px solid #9affff}
 @media(max-width:760px){.page-hero{padding:54px 6% 42px}.split-panel,.contact-layout{grid-template-columns:1fr}.contact-note{position:static}.brand-home img{width:42px;height:42px}.feature-card{min-height:0}}
+
+.service-photo{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;margin:0 0 12px}
