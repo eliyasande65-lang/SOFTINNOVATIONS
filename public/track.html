@@ -21,7 +21,31 @@ $("f").onsubmit = async e => {
     const r = await api("/api/track", Object.fromEntries(new FormData(e.target)));
     out.textContent = "";
     const c = add(out, "div", "", "card item");
-    add(c, "h3", r.service); add(c, "p", r.status, "price");
+    const stages = [
+      { name: "Received", label: "Request received", percent: 20 },
+      { name: "In progress", label: "Work in progress", percent: 65 },
+      { name: "Completed", label: "Request completed", percent: 100 },
+      { name: "Cancelled", label: "Request cancelled", percent: 0 }
+    ];
+    const stage = stages.find(s => s.name.toLowerCase() === String(r.status || "").toLowerCase()) || stages[0];
+    add(c, "h3", r.service);
+    add(c, "p", r.status, "price");
+    const progress = add(c, "div", "", "request-progress");
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", "Request progress");
+    progress.setAttribute("aria-valuemin", "0");
+    progress.setAttribute("aria-valuemax", "100");
+    progress.setAttribute("aria-valuenow", String(stage.percent));
+    const track = add(progress, "div", "", "request-progress-track");
+    const fill = add(track, "div", "", "request-progress-fill" + (stage.name === "Cancelled" ? " cancelled" : ""));
+    fill.style.width = stage.percent + "%";
+    add(c, "p", stage.label + " · " + stage.percent + "%", "progress-caption");
+    const steps = add(c, "div", "", "progress-steps");
+    ["Received", "In progress", "Completed"].forEach((name, i) => {
+      const item = add(steps, "span", name, (stage.name !== "Cancelled" && i <= stages.findIndex(s => s.name === stage.name) ? "done" : ""));
+      if (stage.name === "Cancelled") item.className = "muted";
+    });
+    if (stage.name === "Cancelled") add(c, "p", "This request was cancelled. Contact our team if you need assistance.", "cancelled-note");
     if (r.note) add(c, "p", "Note from our team: " + r.note);
     add(c, "p", "Sent " + new Date(r.created_at).toLocaleString());
     add(c, "p", "Updated " + new Date(r.updated_at).toLocaleString());
