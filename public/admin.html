@@ -23,7 +23,8 @@ section{width:min(1200px,94%);padding:24px 0}
 .box select,.box input{margin-top:8px}
 .feed{display:flex;justify-content:space-between;gap:10px;padding:10px;border-left:4px solid var(--cyan);border-bottom:1px solid var(--line);text-align:left}
 @keyframes grow{from{height:0}}
-</style></head>
+</style><link rel="icon" href="/assets/favicon.ico?v=3" type="image/png" sizes="512x519"><link rel="shortcut icon" href="/assets/favicon.ico?v=3" type="image/png">
+</head>
 <body class="sub"><header><a href="index.html">Home</a><strong>Staff dashboard</strong><button class="act" style="color:#b5ffff" onclick="toggleTheme()">Theme</button></header>
 <main><section>
 <form id="login"><input id="pw" type="password" placeholder="Staff password" aria-label="Staff password" required><button class="btn">Sign in</button></form>
@@ -139,4 +140,5 @@ $("q").oninput = draw;
 $("out").onclick = () => { setToken(""); $("view").textContent = ""; rows = []; };
 setToken(token); if (token) load();
 setInterval(() => token && !document.hidden && load(true), 20000);
-</script><script src="navigation.js"></script>\n</body></html>
+</script><script src="navigation.js"></script>
+</body></html>
