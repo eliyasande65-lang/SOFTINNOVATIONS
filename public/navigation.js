@@ -7,7 +7,13 @@
  const current=location.pathname.split('/').pop()||'index.html';
  nav.innerHTML='<div class="side-heading">MAIN MENU</div>'+links.map(([href,label,ico])=>'<a href="'+href+'"'+(current===href?' aria-current="page"':'')+'>'+icon(ico)+'<span>'+label+'</span></a>').join('')+'<div class="side-divider"></div><div class="side-heading">INFORMATION</div><a href="privacy.html">'+icon('privacy')+'<span>Privacy policy</span></a><a href="terms.html">'+icon('terms')+'<span>Terms of service</span></a>';
  let menu=document.getElementById('menu');if(!menu){menu=document.createElement('button');menu.id='menu';menu.className='icon';menu.type='button';menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');menu.innerHTML=icon('menu');header.insertBefore(menu,header.firstChild);}
- if(!menu.dataset.sidebarBound){menu.addEventListener('click',()=>{const open=!nav.classList.contains('open');nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));});menu.dataset.sidebarBound='true';}
- nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
+ let backdrop=document.getElementById('nav-backdrop');if(!backdrop){backdrop=document.createElement('button');backdrop.id='nav-backdrop';backdrop.type='button';backdrop.setAttribute('aria-label','Close navigation');backdrop.hidden=true;document.body.appendChild(backdrop);}
+ const close=()=>{nav.classList.remove('open');backdrop.hidden=true;menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');};
+ const open=()=>{nav.classList.add('open');backdrop.hidden=false;menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Close navigation');};
+ if(!menu.dataset.sidebarBound){menu.addEventListener('click',()=>nav.classList.contains('open')?close():open());menu.dataset.sidebarBound='true';}
+ backdrop.addEventListener('click',close);
+ nav.addEventListener('click',e=>{if(e.target.closest('a'))close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ // Always start closed on small screens, including after browser restores page state.
+ if(window.matchMedia('(max-width: 760px)').matches)close();
 })();
