@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Soft Innovations"><meta name="robots" content="noindex">
 <title>Staff dashboard | Soft Innovations</title><link rel="stylesheet" href="style.css">
 <style>
 section{width:min(1200px,94%);padding:24px 0}
@@ -141,4 +141,4 @@ $("out").onclick = () => { setToken(""); $("view").textContent = ""; rows = []; 
 setToken(token); if (token) load();
 setInterval(() => token && !document.hidden && load(true), 20000);
 </script><script src="navigation.js"></script>
-</body></html>
+<script src="pwa.js"></script></body></html>
