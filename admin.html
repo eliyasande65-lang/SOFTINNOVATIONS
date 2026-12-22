@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Staff dashboard | Soft Innovations</title><link rel="stylesheet" href="style.css">
+<style>
+section{width:min(1200px,94%);padding:24px 0}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:18px}
+.tabs button,.act{border:1px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:30px;padding:9px 18px;font-weight:700;cursor:pointer;text-decoration:none;transition:.2s}
+.tabs button.on,.act:hover{background:var(--cyan);color:var(--on)}
+.act.red{border-color:#c0392b;color:#c0392b}.act.red:hover{background:#c0392b;color:#fff}
+.stats,.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin-bottom:16px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.stat{padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#004f56,#0a8f6a);box-shadow:0 8px 24px #0003;animation:pop .4s}
+.stat b{display:block;font-size:2.2rem;line-height:1.2}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 24px #0001;margin-bottom:14px;animation:pop .3s}
+.cards .box{margin:0}
+.chart{display:flex;align-items:flex-end;gap:5px;height:200px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:.65rem;color:var(--muted)}
+.bar i{display:block;border-radius:6px 6px 0 0;background:linear-gradient(#35d0c0,#004f56);min-height:3px;animation:grow .7s}
+.badge{display:inline-block;border-radius:20px;padding:2px 12px;color:#fff;font-size:.8rem;font-weight:700;background:#b7791f}
+.In{background:#2563a8}.Completed{background:#0a8f6a}.Cancelled{background:#a33}
+.avatar{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:#004f56;color:#b5ffff;font-weight:800;font-size:1.3rem}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.box select,.box input{margin-top:8px}
+.feed{display:flex;justify-content:space-between;gap:10px;padding:10px;border-left:4px solid var(--cyan);border-bottom:1px solid var(--line);text-align:left}
+@keyframes grow{from{height:0}}
+</style></head>
+<body class="sub"><header><a href="index.html">Home</a><strong>Staff dashboard</strong><button class="act" style="color:#b5ffff" onclick="toggleTheme()">Theme</button></header>
+<main><section>
+<form id="login"><input id="pw" type="password" placeholder="Staff password" aria-label="Staff password" required><button class="btn">Sign in</button></form>
+<div id="panel" hidden>
+<div class="tabs" id="tabs"></div>
+<input id="q" placeholder="Search requests and users" aria-label="Search" style="max-width:480px;margin-bottom:16px">
+<div id="view"></div>
+<button class="act" id="out">Sign out</button>
+</div><p id="msg" role="status"></p>
+</section></main>
+<footer>Soft Innovations Enterprise</footer>
+<script src="config.js"></script>
+<script>const quietApi = api;</script>
+<script src="ui.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; parent.appendChild(e); return e; };
+const TABS = ["Overview","Requests","Users","Activity"];
+let token = "", tab = "Overview", rows = [], stats = { traffic: [], activity: [], online: [] };
+try { token = sessionStorage.token || ""; } catch {}
+function setToken(t) {
+  token = t; try { sessionStorage.token = t; } catch {}
+  $("login").hidden = !!t; $("panel").hidden = !t;
+}
+function fail(e) { if (e.status === 401) setToken(""); $("msg").textContent = e.message; }
+async function load(quiet) {
+  const call = quiet ? quietApi : api;
+  try {
+    [rows, stats] = await Promise.all(["requests","stats"].map(p => call("/api/admin/" + p, null, "GET", token)));
+    $("msg").textContent = "";
+    // do not redraw while staff are typing in a card
+    if (!(quiet && $("view").contains(document.activeElement))) draw();
+  } catch (e) { fail(e); }
+}
+async function change(path, body, method, question) {
+  if (question && !confirm(question)) return;
+  try { await api("/api/admin/" + path, body, method, token); await load(); $("msg").textContent = "Done"; }
+  catch (e) { fail(e); }
+}
+function mail(parent, email, subject) {
+  const a = el(parent, "a", "Email", "act");
+  a.href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(email) + "&su=" + encodeURIComponent(subject);
+  a.target = "_blank"; a.rel = "noopener";
+}
+const when = d => new Date(d).toLocaleString();
+function feed(parent, list) {
+  list.forEach(a => { const f = el(parent, "div", "", "feed"); el(f, "span", a.text); el(f, "small", when(a.created_at)); });
+  if (!list.length) el(parent, "p", "No activity yet.");
+}
+function draw() {
+  const v = $("view"), q = $("q").value.toLowerCase();
+  const match = r => [r.ref, r.name, r.email, r.phone, r.service, r.status].join(" ").toLowerCase().includes(q);
+  v.textContent = ""; $("q").hidden = !["Requests","Users"].includes(tab);
+  [...$("tabs").children].forEach(b => b.classList.toggle("on", b.textContent === tab));
+  if (tab === "Overview") {
+    const s = el(v, "div", "", "stats");
+    [["Online now", stats.online.length], ["Requests", rows.length], ["Waiting", rows.filter(r => r.status === "Received").length],
+     ["Customers", new Set(rows.map(r => r.email)).size], ["Views, 14 days", stats.traffic.reduce((t, x) => t + Number(x.n), 0)]]
+      .forEach(([name, n]) => { const c = el(s, "div", "", "stat"); el(c, "b", n); el(c, "span", name); });
+    const g = el(v, "div", "", "box"); el(g, "h3", "Site traffic (page views per day)");
+    const chart = el(g, "div", "", "chart");
+    const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10));
+    const counts = days.map(d => Number(stats.traffic.find(x => x.d === d)?.n || 0));
+    const top = Math.max(1, ...counts);
+    days.forEach((d, i) => {
+      const b = el(chart, "div", "", "bar"); b.title = d + ": " + counts[i];
+      el(b, "span", counts[i] || ""); el(b, "i").style.height = counts[i] / top * 75 + "%"; el(b, "span", d.slice(8));
+    });
+    const two = el(v, "div", "", "cards");
+    const p = el(two, "div", "", "box"); el(p, "h3", "Visitors present");
+    ["home","track"].forEach(page => el(p, "p", (page === "home" ? "Home page: " : "Tracking page: ") + stats.online.filter(o => o.page === page).length));
+    const a = el(two, "div", "", "box"); el(a, "h3", "Latest activity"); feed(a, stats.activity.slice(0, 6));
+  }
+  if (tab === "Activity") feed(el(v, "div", "", "box"), stats.activity);
+  if (tab === "Requests") {
+    const list = el(v, "div", "", "cards");
+    rows.filter(match).forEach(r => {
+      const c = el(list, "div", "", "box");
+      el(c, "span", r.status, "badge " + r.status.split(" ")[0]);
+      el(c, "h3", r.service); el(c, "p", r.name + (r.verified ? " (Google verified)" : ""));
+      el(c, "p", r.phone + " · " + r.email); el(c, "p", r.ref + " · " + when(r.created_at)); el(c, "p", r.details);
+      const s = el(c, "select"); s.ariaLabel = "Status";
+      ["Received","In progress","Completed","Cancelled"].forEach(o => s.add(new Option(o, o, false, o === r.status)));
+      const n = el(c, "input"); n.value = r.note; n.placeholder = "Note the customer will see"; n.maxLength = 500;
+      const row = el(c, "div", "", "row");
+      el(row, "button", "Save", "act").onclick = () => change("requests/" + r.id, { status: s.value, note: n.value }, "PATCH");
+      mail(row, r.email, "Your request " + r.ref);
+      el(row, "button", "Delete", "act red").onclick = () => change("requests/" + r.id, null, "DELETE", "Delete request " + r.ref + "?");
+    });
+  }
+  if (tab === "Users") {
+    const users = {};
+    rows.filter(match).forEach(r => (users[r.email] ||= []).push(r));
+    const list = el(v, "div", "", "cards");
+    Object.entries(users).forEach(([email, own]) => {
+      const c = el(list, "div", "", "box");
+      el(c, "div", own[0].name.charAt(0).toUpperCase(), "avatar");
+      el(c, "h3", own[0].name); el(c, "p", email); el(c, "p", own[0].phone);
+      el(c, "p", own.length + " request(s), latest " + when(own[0].created_at));
+      const row = el(c, "div", "", "row");
+      mail(row, email, "Soft Innovations");
+      el(row, "button", "Delete user", "act red").onclick = () => change("users", { email }, "DELETE", "Delete " + email + " and all their requests? This cannot be undone.");
+    });
+  }
+}
+TABS.forEach(t => { const b = el($("tabs"), "button", t); b.onclick = () => { tab = t; draw(); }; });
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try { setToken((await api("/api/admin/login", { password: $("pw").value })).token); $("pw").value = ""; load(); }
+  catch (err) { fail(err); }
+};
+$("q").oninput = draw;
+$("out").onclick = () => { setToken(""); $("view").textContent = ""; rows = []; };
+setToken(token); if (token) load();
+setInterval(() => token && !document.hidden && load(true), 20000);
+</script></body></html>

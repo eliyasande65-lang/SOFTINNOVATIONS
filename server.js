@@ -27,6 +27,21 @@ const wrap = fn => (req, res, next) => fn(req, res).catch(next);
 const clean = (v, n) => String(v ?? "").trim().slice(0, n);
 const digits = v => String(v ?? "").replace(/\D/g, "").slice(-9);
 
+const log = text => db.execute("INSERT INTO activity (text) VALUES (?)", [text]).catch(e => console.error(e.message));
+const online = new Map();
+const present = () => {
+  for (const [k, v] of online) if (Date.now() - v.seen > 70000) online.delete(k);
+  return [...online.values()];
+};
+app.post("/api/beat", wrap(async (req, res) => {
+  const id = clean(req.body?.id, 40), page = req.body?.page === "track" ? "track" : "home";
+  present();
+  if (id && (online.has(id) || online.size < 500)) online.set(id, { page, seen: Date.now() });
+  if (req.body?.view === true)
+    await db.execute("INSERT INTO hits (day,page,n) VALUES (CURDATE(),?,1) ON DUPLICATE KEY UPDATE n=n+1", [page]);
+  res.json({});
+}));
+
 app.post("/api/applications", limit(10), wrap(async (req, res) => {
   const b = req.body || {};
   const name = clean(b.name, 100), phone = clean(b.phone, 30), service = clean(b.service, 100);
@@ -43,6 +58,7 @@ app.post("/api/applications", limit(10), wrap(async (req, res) => {
   await db.execute(
     "INSERT INTO requests (ref,name,email,phone,service,details,verified) VALUES (?,?,?,?,?,?,?)",
     [ref, name, email, phone, service, clean(b.details, 2000), verified]);
+  log("New request " + ref + " for " + service);
   res.status(201).json({ ref });
 }));
 
@@ -61,6 +77,7 @@ const sha = v => crypto.createHash("sha256").update(String(v ?? "")).digest();
 app.post("/api/admin/login", limit(8), (req, res) => {
   if (!crypto.timingSafeEqual(sha(req.body?.password), sha(env.ADMIN_PASSWORD)))
     return res.status(401).json({ error: "Wrong password." });
+  log("Staff signed in");
   res.json({ token: jwt.sign({ role: "staff" }, env.JWT_SECRET, { expiresIn: "8h" }) });
 });
 
@@ -79,7 +96,25 @@ app.patch("/api/admin/requests/:id", staff, wrap(async (req, res) => {
   if (!STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status." });
   const [r] = await db.execute("UPDATE requests SET status=?, note=? WHERE id=?",
     [status, clean(note, 500), Number(req.params.id) || 0]);
+  if (r.affectedRows) log("Request #" + Number(req.params.id) + " set to " + status);
   res.status(r.affectedRows ? 200 : 404).json({ ok: !!r.affectedRows });
+}));
+
+app.get("/api/admin/stats", staff, wrap(async (req, res) => {
+  const [traffic] = await db.query("SELECT DATE_FORMAT(day,'%Y-%m-%d') d, SUM(n) n FROM hits WHERE day > CURDATE() - INTERVAL 14 DAY GROUP BY day");
+  const [activity] = await db.query("SELECT text,created_at FROM activity ORDER BY id DESC LIMIT 50");
+  res.json({ traffic, activity, online: present() });
+}));
+app.delete("/api/admin/requests/:id", staff, wrap(async (req, res) => {
+  const id = Number(req.params.id) || 0;
+  const [r] = await db.execute("DELETE FROM requests WHERE id=?", [id]);
+  if (r.affectedRows) log("Request #" + id + " deleted");
+  res.json({ deleted: r.affectedRows });
+}));
+app.delete("/api/admin/users", staff, wrap(async (req, res) => {
+  const [r] = await db.execute("DELETE FROM requests WHERE email=?", [clean(req.body?.email, 150)]);
+  if (r.affectedRows) log("A customer and " + r.affectedRows + " request(s) deleted");
+  res.json({ deleted: r.affectedRows });
 }));
 
 app.use((err, req, res, next) => {
@@ -87,12 +122,15 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: "Something went wrong. Try again." });
 });
 
-db.query(`CREATE TABLE IF NOT EXISTS requests (
+Promise.all([
+  db.query("CREATE TABLE IF NOT EXISTS hits (day DATE, page VARCHAR(20), n INT NOT NULL, PRIMARY KEY (day,page))"),
+  db.query("CREATE TABLE IF NOT EXISTS activity (id INT AUTO_INCREMENT PRIMARY KEY, text VARCHAR(200) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"),
+  db.query(`CREATE TABLE IF NOT EXISTS requests (
   id INT AUTO_INCREMENT PRIMARY KEY, ref VARCHAR(20) NOT NULL UNIQUE,
   name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, phone VARCHAR(30) NOT NULL,
   service VARCHAR(100) NOT NULL, details TEXT, verified TINYINT NOT NULL DEFAULT 0,
   status VARCHAR(20) NOT NULL DEFAULT 'Received', note VARCHAR(500) NOT NULL DEFAULT '',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)`)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)`)])
   .then(() => app.listen(env.PORT || 3000, () => console.log("API running")))
   .catch(e => { console.error("Database error:", e.message); process.exit(1); });
