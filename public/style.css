@@ -95,3 +95,15 @@ main,body:not(.sub) footer{margin-left:258px}
   #menu{position:relative;z-index:40;display:inline-flex !important}
 }
 @media(min-width:761px){#nav-backdrop{display:none!important}#menu{display:none!important}}
+
+/* Customer request tracking progress */
+.request-progress{margin:18px 0 8px;text-align:left}
+.request-progress-track{height:13px;width:100%;overflow:hidden;border-radius:99px;background:var(--line)}
+.request-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#008c95,#18b99b);transition:width .45s ease}
+.request-progress-fill.cancelled{background:#b94b4b}
+.progress-caption{font-weight:750;color:var(--cyan);margin:5px 0 10px}
+.progress-steps{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted)}
+.progress-steps span{flex:1;text-align:center;padding-top:6px;border-top:3px solid var(--line)}
+.progress-steps span.done{border-color:#0a9b80;color:var(--cyan);font-weight:700}
+.progress-steps span.muted{border-color:#b94b4b;color:#b94b4b}
+.cancelled-note{color:#b94b4b;font-weight:650}
