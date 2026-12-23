@@ -188,14 +188,12 @@ async function buildReceiptPdf(row, signature) {
   const beginPage = () => {
     pageNo++;
     ops = [];
-    ops.push("q /GS1 gs " + (250) + " 0 0 " + (250*logo.height/logo.width) + " 172 " +
+    rect(0, 842, 595, 112, "0.025 0.09 0.11");
+    ops.push("q /GS1 gs 250 0 0 " + (250*logo.height/logo.width) + " 172 " +
       (310-(250*logo.height/logo.width)/2) + " cm /Logo Do Q");
     ops.push("q 82 0 0 " + (82*logo.height/logo.width) + " 48 746 cm /Logo Do Q");
-    rect(0, 842, 595, 842, "0.025 0.09 0.11");
-    // Repaint logo and header above the dark top banner.
-    ops.push("q 82 0 0 " + (82*logo.height/logo.width) + " 48 746 cm /Logo Do Q");
-    text("SOFT INNOVATIONS ENTERPRISE", 145, 790, 17, true, "0.02 0.22 0.24");
-    text("SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA", 146, 771, 7.5, true, "0.20 0.40 0.42");
+    text("SOFT INNOVATIONS ENTERPRISE", 145, 790, 17, true, "1 1 1");
+    text("SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA", 146, 771, 7.5, true, "0.75 0.88 0.88");
     text("SERVICE REQUEST ACKNOWLEDGEMENT", 48, 716, 15, true, "0.02 0.22 0.24");
     text("Official record of your submitted service enquiry", 48, 699, 9, false, "0.35 0.40 0.41");
     rect(48, 684, 499, 2, "0.02 0.48 0.50");
