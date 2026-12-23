@@ -205,3 +205,22 @@ main,body:not(.sub) footer{margin-left:258px}
 .visual-tile.tile-pos{background-position:0% 50%}.visual-tile.tile-school{background-position:33.333% 50%}.visual-tile.tile-ecommerce{background-position:66.666% 50%}.visual-tile.tile-mobile{background-position:100% 50%}
 .visual-tile.tile-coding{background-position:0% 100%}.visual-tile.tile-servers{background-position:33.333% 100%}.visual-tile.tile-video{background-position:66.666% 100%}.visual-tile.tile-photo{background-position:100% 100%}
 .image-link{display:inline-block;margin:-3px 0 12px;color:var(--cyan);font-size:.82rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Single-image-at-a-time homepage hero slideshow */
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(390px,52vw,590px);display:flex;align-items:center;justify-content:flex-start;background:#003b40}
+.home-hero .hero-slides{position:absolute;inset:0;z-index:0;overflow:hidden}
+.home-hero .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;animation:softHeroSlide 21s infinite;transform:scale(1.04);will-change:opacity,transform}
+.home-hero .slide-security{background-image:url("assets/images/cctv.jpeg");animation-delay:0s}
+.home-hero .slide-connectivity{background-image:url("assets/images/airtel-5g-router.jpeg");animation-delay:7s}
+.home-hero .slide-office{background-image:url("assets/images/printer-ink-toner.jpeg");animation-delay:14s}
+.home-hero .hero-slides:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,23,27,.88),rgba(0,35,40,.64) 58%,rgba(0,24,29,.35)),linear-gradient(0deg,rgba(0,18,22,.42),transparent 70%)}
+.home-hero .hero-content{position:relative;z-index:1;width:min(100%,900px)}
+@keyframes softHeroSlide{0%{opacity:0;transform:scale(1.04)}5%{opacity:1}28%{opacity:1;transform:scale(1.12)}33%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
+@media(max-width:760px){.home-hero{min-height:430px;padding:58px 7% 48px}.home-hero .hero-slide{background-position:center}.home-hero .hero-slides:after{background:linear-gradient(90deg,rgba(0,24,29,.84),rgba(0,35,40,.55)),linear-gradient(0deg,rgba(0,20,25,.55),transparent 72%)}}
+@media(prefers-reduced-motion:reduce){.home-hero .hero-slide{animation:none;opacity:0}.home-hero .slide-security{opacity:1;transform:none}}
+
+/* Scroll reveal animation for page sections and service cards */
+.scroll-reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none;transition:none}}
