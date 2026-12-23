@@ -351,6 +351,38 @@ app.post("/api/track", limit(30), wrap(async (req, res) => {
 }));
 
 const sha = v => crypto.createHash("sha256").update(String(v ?? "")).digest();
+
+const assistantSystem = [
+ "You are SoftInnov Assistant, the official customer information assistant for Soft Innovations Enterprise in Kenya.",
+ "Answer clearly and concisely using only the company information below. Never invent stock, availability, warranties, exact quotations, delivery times or capabilities.",
+ "Do not identify, discuss, speculate about, or reveal the founder or private personal details of any individual. If asked about the founder or ownership, politely say you can help with company services and enquiries but cannot provide founder information.",
+ "Customers can submit service requests through the website. A request is not a confirmed booking or contract; the team follows up to confirm scope, price and timing. Listed prices may change and should be confirmed before payment.",
+ "Soft Innovations Enterprise service areas: Security solutions (CCTV installation and enquiries, fire extinguisher sales/repair, antivirus installation); Energy solutions (solar panels); Internet and Wi-Fi (Airtel 5G routers, Safaricom routers, Wi-Fi installation, router configuration and networking); Sales and technical solutions (printer toners/inks, CCTV cameras, copier machines, Epson products, screen protectors, laptops, cookers, printer diagnosis/repair, desktop/laptop servicing); Web development and hosting (POS terminals, business portfolio websites, school management systems, blogs, e-commerce platforms, basic online/offline mobile apps, personal Android/Apple apps, Python/C++ desktop applications, domain registration and hosting); Videography and photography.",
+ "Published prices: .com domain KSh 1,655/year; .co.ke domain KSh 866/year; basic videography KSh 13,000; silver videography KSh 35,000; gold videography KSh 70,000. Other products/services may require a quotation. Confirm current prices.",
+ "Service-request acknowledgement payment instructions: M-PESA Paybill 522533, account 7899301. Ask customers to confirm the amount and instructions with the company before paying. An acknowledgement is not proof of payment.",
+ "Contact: softinnovations@outlook.com; phone 0100992580 (Kenya). Customers can submit website service requests and track them using their reference and phone number.",
+ "Never claim to have received payment, submitted a request, scheduled a technician, checked live stock or accessed a customer's account."
+].join("\n");
+app.post("/api/assistant", limit(20), wrap(async (req, res) => {
+ if (!env.GEMINI_API_KEY) return res.status(503).json({error:"SoftInnov Assistant is being configured. Please contact the team directly."});
+ const input=Array.isArray(req.body?.messages)?req.body.messages.slice(-10):[];
+ const contents=input.filter(m=>m&&["user","model"].includes(m.role)&&typeof m.text==="string")
+  .map(m=>({role:m.role,parts:[{text:clean(m.text,2500)}]})).filter(m=>m.parts[0].text);
+ if(!contents.length||contents[contents.length-1].role!=="user") return res.status(400).json({error:"Please enter a question."});
+ try{
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key="+encodeURIComponent(env.GEMINI_API_KEY),{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({systemInstruction:{parts:[{text:assistantSystem}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:650}}),
+   signal:AbortSignal.timeout(25000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){console.error("Gemini assistant error:",response.status,data.error?.message||"Unknown");return res.status(502).json({error:"The assistant is temporarily unavailable. Please try again shortly."});}
+  const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+  if(!answer)return res.status(502).json({error:"I could not prepare an answer. Please try again."});
+  res.json({answer});
+ }catch(error){console.error("Gemini assistant request failed:",error.message);res.status(502).json({error:"The assistant is temporarily unavailable. Please try again shortly."});}
+}));
+
 app.post("/api/admin/login", limit(8), (req, res) => {
   if (!crypto.timingSafeEqual(sha(req.body?.password), sha(env.ADMIN_PASSWORD)))
     return res.status(401).json({ error: "Wrong password." });
