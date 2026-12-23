@@ -17,4 +17,10 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  // Always start closed on small screens, including after browser restores page state.
  if(window.matchMedia('(max-width: 760px)').matches)close();
+ if (!/\/admin\.html$/i.test(location.pathname)) {
+  const assistantScript=document.createElement('script');
+  assistantScript.src='/assistant.js';
+  assistantScript.defer=true;
+  document.body.appendChild(assistantScript);
+ }
 })();
