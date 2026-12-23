@@ -119,6 +119,7 @@ function buildReceiptPdf(row, signature) {
     "Email: softinnovations@outlook.com  |  Phone: 0100992580",
     "© " + new Date().getFullYear() + " Soft Innovations Enterprise. All rights reserved."
   ].flatMap(line => wrapPdfLine(line, 92));
+  const documentHeading = lines.splice(0, 2);
   const chunks = [];
   while (lines.length) chunks.push(lines.splice(0, 43));
   const objects = [];
@@ -131,10 +132,10 @@ function buildReceiptPdf(row, signature) {
     const stream = [];
     stream.push("q 0.94 g BT /F1 42 Tf 0.707 0.707 -0.707 0.707 165 330 Tm (SOFT INNOVATIONS) Tj ET Q");
     stream.push("0.02 0.20 0.22 rg 50 790 495 3 re f");
-    stream.push("BT /F1 17 Tf 0.02 0.20 0.22 rg 50 755 Td (" + pdfSafe(pageLines[0] || "") + ") Tj ET");
-    stream.push("BT /F1 10 Tf 0.25 0.30 0.32 rg 50 735 Td (" + pdfSafe(pageLines[1] || "") + ") Tj ET");
+    stream.push("BT /F1 17 Tf 0.02 0.20 0.22 rg 50 755 Td (" + pdfSafe(documentHeading[0] || "") + ") Tj ET");
+    stream.push("BT /F1 10 Tf 0.25 0.30 0.32 rg 50 735 Td (" + pdfSafe(documentHeading[1] || "") + ") Tj ET");
     let y = 708;
-    for (let i = 2; i < pageLines.length; i++) {
+    for (let i = 0; i < pageLines.length; i++) {
       const line = pageLines[i];
       const isSection = ["REQUEST INFORMATION", "PAYMENT INFORMATION", "DOCUMENT AUTHENTICITY"].includes(line);
       if (isSection) {
