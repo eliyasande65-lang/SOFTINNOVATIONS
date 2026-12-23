@@ -49,6 +49,13 @@ $("f").onsubmit = async e => {
     if (r.note) add(c, "p", "Note from our team: " + r.note);
     add(c, "p", "Sent " + new Date(r.created_at).toLocaleString());
     add(c, "p", "Updated " + new Date(r.updated_at).toLocaleString());
+    const download = add(c, "a", "Download request PDF", "btn");
+    download.href = API_URL + "/api/applications/" + encodeURIComponent(r.ref) +
+      "/receipt?phone=" + encodeURIComponent(e.target.elements.phone.value.trim());
+    download.setAttribute("download", "Soft-Innovations-" + r.ref + ".pdf");
+    download.style.display = "inline-flex";
+    download.style.justifyContent = "center";
+    download.style.marginTop = "16px";
   } catch (err) { out.textContent = err.message; }
 };
 </script><script src="navigation.js"></script>
