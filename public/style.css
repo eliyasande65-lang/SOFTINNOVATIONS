@@ -197,3 +197,11 @@ main,body:not(.sub) footer{margin-left:258px}
 @keyframes softHeroDrift{0%{background-size:100% auto;background-position:48% 45%}100%{background-size:110% auto;background-position:54% 52%}}
 @media(max-width:760px){.home-hero{min-height:430px;padding:58px 7% 48px}.home-hero::after{background:linear-gradient(90deg,rgba(0,24,29,.84),rgba(0,35,40,.55)),linear-gradient(0deg,rgba(0,20,25,.55),transparent 72%)}.home-hero::before{background-position:48% center}}
 @media(prefers-reduced-motion:reduce){.home-hero::before{animation:none}}
+
+
+/* Service photo grid: 12 individually positioned panels from one image asset */
+.visual-tile{background-image:url("assets/images/service-visuals-grid.jpg");background-repeat:no-repeat;background-size:400% 300%;background-color:#063d43;border:1px solid #d4e8e8}
+.visual-tile.tile-solar{background-position:0% 0%}.visual-tile.tile-printer{background-position:33.333% 0%}.visual-tile.tile-laptop{background-position:66.666% 0%}.visual-tile.tile-repair{background-position:100% 0%}
+.visual-tile.tile-pos{background-position:0% 50%}.visual-tile.tile-school{background-position:33.333% 50%}.visual-tile.tile-ecommerce{background-position:66.666% 50%}.visual-tile.tile-mobile{background-position:100% 50%}
+.visual-tile.tile-coding{background-position:0% 100%}.visual-tile.tile-servers{background-position:33.333% 100%}.visual-tile.tile-video{background-position:66.666% 100%}.visual-tile.tile-photo{background-position:100% 100%}
+.image-link{display:inline-block;margin:-3px 0 12px;color:var(--cyan);font-size:.82rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
