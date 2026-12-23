@@ -184,3 +184,16 @@ main,body:not(.sub) footer{margin-left:258px}
   #menu .side-icon{width:28px;height:28px;flex-basis:28px}
   header strong{font-size:1.08rem}
 }
+
+
+/* Animated three-panel homepage hero */
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(390px,52vw,590px);display:flex;flex-direction:column;justify-content:center;background:#003b40}
+.home-hero::before,.home-hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.home-hero::before{background-image:url("assets/soft-innovations-hero.jpg");background-position:center 43%;background-size:cover;animation:softHeroDrift 26s ease-in-out infinite alternate;transform-origin:center}
+.home-hero::after{background:linear-gradient(90deg,rgba(0,28,32,.88) 0%,rgba(0,42,46,.68) 48%,rgba(0,30,35,.34) 100%),linear-gradient(0deg,rgba(0,24,28,.52),transparent 65%)}
+.home-hero h1,.home-hero p,.home-hero .eyebrow{position:relative;max-width:850px;text-shadow:0 2px 16px #001b20a8}
+.home-hero h1{font-size:clamp(2.2rem,7vw,4.5rem);letter-spacing:-.035em}
+.home-hero p{font-size:clamp(1rem,2vw,1.2rem);line-height:1.75}
+@keyframes softHeroDrift{0%{background-size:100% auto;background-position:48% 45%}100%{background-size:110% auto;background-position:54% 52%}}
+@media(max-width:760px){.home-hero{min-height:430px;padding:58px 7% 48px}.home-hero::after{background:linear-gradient(90deg,rgba(0,24,29,.84),rgba(0,35,40,.55)),linear-gradient(0deg,rgba(0,20,25,.55),transparent 72%)}.home-hero::before{background-position:48% center}}
+@media(prefers-reduced-motion:reduce){.home-hero::before{animation:none}}
