@@ -48,6 +48,26 @@
     return result;
   };
 
+  // Reveal page sections and cards as they enter the viewport
+  const revealTargets = document.querySelectorAll("main > section, main .feature-card, main .split-panel, footer");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    revealTargets.forEach((element, index) => {
+      element.classList.add("scroll-reveal");
+      element.style.transitionDelay = (index % 4) * 70 + "ms";
+      revealObserver.observe(element);
+    });
+  } else {
+    revealTargets.forEach(element => element.classList.add("is-visible"));
+  }
+
   // Reference card shown after a request is sent
   const extra = document.createElement("style");
   extra.textContent = `#receipt{margin:auto;width:min(440px,94%);padding:28px 20px;border:2px solid var(--cyan);border-radius:20px;background:var(--bg);color:var(--ink);text-align:center;animation:drop .4s}
