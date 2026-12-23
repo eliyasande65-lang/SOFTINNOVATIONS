@@ -12,7 +12,9 @@ for (const k of ["DB_HOST","DB_USER","DB_PASSWORD","DB_NAME","ADMIN_PASSWORD","J
 
 const db = mysql.createPool({
   host: env.DB_HOST, port: Number(env.DB_PORT || 3306), user: env.DB_USER,
-  password: env.DB_PASSWORD, database: env.DB_NAME, connectionLimit: 5,
+  password: env.DB_PASSWORD, database: env.DB_NAME,
+  connectionLimit: 2, waitForConnections: true, queueLimit: 20, connectTimeout: 10000,
+  enableKeepAlive: true, keepAliveInitialDelay: 10000,
   ssl: env.DB_CA ? { ca: env.DB_CA.replace(/\\n/g, "\n") } : undefined
 });
 const STATUSES = ["Received","In progress","Completed","Cancelled"];
@@ -308,15 +310,41 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: "Something went wrong. Try again." });
 });
 
-Promise.all([
-  db.query("CREATE TABLE IF NOT EXISTS hits (day DATE, page VARCHAR(20), n INT NOT NULL, PRIMARY KEY (day,page))"),
-  db.query("CREATE TABLE IF NOT EXISTS activity (id INT AUTO_INCREMENT PRIMARY KEY, text VARCHAR(200) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"),
-  db.query(`CREATE TABLE IF NOT EXISTS requests (
-  id INT AUTO_INCREMENT PRIMARY KEY, ref VARCHAR(20) NOT NULL UNIQUE,
-  name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, phone VARCHAR(30) NOT NULL,
-  service VARCHAR(100) NOT NULL, details TEXT, verified TINYINT NOT NULL DEFAULT 0,
-  status VARCHAR(20) NOT NULL DEFAULT 'Received', note VARCHAR(500) NOT NULL DEFAULT '',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)`)])
-  .then(() => app.listen(env.PORT || 3000, () => console.log("API running")))
-  .catch(e => { console.error("Database error:", e.message); process.exit(1); });
+// Start the HTTP server independently of database availability. This keeps the
+// service online while Clever Cloud frees a connection or recovers.
+const server = app.listen(Number(env.PORT) || 3000, "0.0.0.0", () => {
+  console.log("API listening on port " + (Number(env.PORT) || 3000));
+});
+
+// Initialize tables one at a time to avoid opening several MySQL connections at once.
+// If the database is temporarily at its connection limit, retry without terminating
+// the web server. Requests requiring MySQL will work once the database is available.
+async function initializeDatabase() {
+  const statements = [
+    "CREATE TABLE IF NOT EXISTS hits (day DATE, page VARCHAR(20), n INT NOT NULL, PRIMARY KEY (day,page))",
+    "CREATE TABLE IF NOT EXISTS activity (id INT AUTO_INCREMENT PRIMARY KEY, text VARCHAR(200) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
+    `CREATE TABLE IF NOT EXISTS requests (
+      id INT AUTO_INCREMENT PRIMARY KEY, ref VARCHAR(20) NOT NULL UNIQUE,
+      name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, phone VARCHAR(30) NOT NULL,
+      service VARCHAR(100) NOT NULL, details TEXT, verified TINYINT NOT NULL DEFAULT 0,
+      status VARCHAR(20) NOT NULL DEFAULT 'Received', note VARCHAR(500) NOT NULL DEFAULT '',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)`
+  ];
+  while (true) {
+    try {
+      for (const statement of statements) await db.query(statement);
+      console.log("Database initialized successfully");
+      return;
+    } catch (e) {
+      console.error("Database initialization failed; retrying in 15 seconds:", e.message);
+      await new Promise(resolve => setTimeout(resolve, 15000));
+    }
+  }
+}
+initializeDatabase();
+
+process.on("SIGTERM", () => {
+  console.log("SIGTERM received; closing server and database pool");
+  server.close(() => db.end().finally(() => process.exit(0)));
+});
