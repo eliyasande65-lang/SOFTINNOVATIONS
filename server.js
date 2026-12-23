@@ -143,39 +143,35 @@ async function buildReceiptPdf(row, signature) {
   const phone = String(row.phone || "").replace(/\D/g, "");
   const displayPhone = phone.startsWith("254") ? "+" + phone :
     phone.startsWith("0") ? "+254" + phone.slice(1) : "+254" + phone;
-  const fields = [
-    ["REQUEST REFERENCE", row.ref], ["CURRENT STATUS", row.status],
-    ["CUSTOMER NAME", row.name], ["EMAIL ADDRESS", row.email],
-    ["PHONE NUMBER", displayPhone], ["SERVICE REQUESTED", row.service],
-    ["DATE SUBMITTED", issued], ["REQUEST DETAILS", row.details || "No additional details supplied."],
-    ["STAFF NOTE", row.note || "No staff note has been added yet."]
-  ];
+
   const objects = [];
   const add = value => { objects.push(value); return objects.length; };
   const catalogId = add(""), pagesId = add("");
   const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
   const boldId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
-  const gsId = add("<< /Type /ExtGState /ca 0.075 /CA 0.075 >>");
+  const gsId = add("<< /Type /ExtGState /ca 0.065 /CA 0.065 >>");
   let maskId = null;
-  if (logo.alpha) {
-    maskId = add("<< /Type /XObject /Subtype /Image /Width " + logo.width + " /Height " + logo.height +
-      " /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length " + logo.alpha.length +
-      " >>\nstream\n" + logo.alpha.toString("binary") + "\nendstream");
-  }
+  if (logo.alpha) maskId = add("<< /Type /XObject /Subtype /Image /Width " + logo.width +
+    " /Height " + logo.height + " /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length " +
+    logo.alpha.length + " >>\nstream\n" + logo.alpha.toString("binary") + "\nendstream");
   const logoId = add("<< /Type /XObject /Subtype /Image /Width " + logo.width + " /Height " + logo.height +
     " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length " + logo.rgb.length +
     (maskId ? " /SMask " + maskId + " 0 R" : "") + " >>\nstream\n" + logo.rgb.toString("binary") + "\nendstream");
 
   const pages = [];
   let ops = [], y = 0, pageNo = 0;
-  const text = (value, x, baseline, size = 9, bold = false, color = "0.12 0.17 0.19") => {
-    ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + color + " rg " + x + " " + baseline +
-      " Td (" + pdfSafe(value) + ") Tj ET");
+  const ink = "0.10 0.15 0.16", muted = "0.30 0.39 0.40";
+  const text = (value, x, baseline, size = 9, bold = false, color = ink) => {
+    ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + color + " rg " +
+      x + " " + baseline + " Td (" + pdfSafe(value) + ") Tj ET");
   };
   const rect = (x, top, w, h, color) => {
     ops.push(color + " rg " + x + " " + (top-h) + " " + w + " " + h + " re f");
   };
-  const wrapped = (value, maxChars) => {
+  const outline = (x, top, w, h, color = "0.68 0.77 0.77", width = 0.8) => {
+    ops.push(color + " RG " + width + " w " + x + " " + (top-h) + " " + w + " " + h + " re S");
+  };
+  const wrap = (value, maxChars) => {
     const words = String(value ?? "").replace(/\s+/g, " ").trim().split(" ");
     const lines = []; let line = "";
     for (const word of words) {
@@ -188,98 +184,127 @@ async function buildReceiptPdf(row, signature) {
   const beginPage = () => {
     pageNo++;
     ops = [];
-    rect(0, 842, 595, 112, "0.025 0.09 0.11");
-    ops.push("q /GS1 gs 250 0 0 " + (250*logo.height/logo.width) + " 172 " +
-      (310-(250*logo.height/logo.width)/2) + " cm /Logo Do Q");
-    ops.push("q 82 0 0 " + (82*logo.height/logo.width) + " 48 746 cm /Logo Do Q");
-    text("SOFT INNOVATIONS ENTERPRISE", 145, 790, 17, true, "1 1 1");
-    text("SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA", 146, 771, 7.5, true, "0.75 0.88 0.88");
-    text("SERVICE REQUEST ACKNOWLEDGEMENT", 48, 716, 15, true, "0.02 0.22 0.24");
-    text("Official record of your submitted service enquiry", 48, 699, 9, false, "0.35 0.40 0.41");
-    rect(48, 684, 499, 2, "0.02 0.48 0.50");
-    y = 660;
+    rect(0, 842, 595, 96, "0.025 0.09 0.11");
+    ops.push("q /GS1 gs 230 0 0 " + (230*logo.height/logo.width) + " 182 " +
+      (325-(230*logo.height/logo.width)/2) + " cm /Logo Do Q");
+    ops.push("q 72 0 0 " + (72*logo.height/logo.width) + " 48 760 cm /Logo Do Q");
+    text("SOFT INNOVATIONS ENTERPRISE", 132, 790, 16, true, "1 1 1");
+    text("SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA", 133, 772, 7.2, true, "0.76 0.89 0.89");
+    text("SERVICE REQUEST ACKNOWLEDGEMENT", 48, 719, 14, true, "0.02 0.24 0.26");
+    text("Official record of your submitted service enquiry", 48, 703, 8.5, false, muted);
+    rect(48, 690, 499, 2, "0.02 0.48 0.50");
+    y = 674;
   };
   const finishPage = () => {
-    rect(48, 58, 499, 0.8, "0.72 0.78 0.78");
-    text("SOFT INNOVATIONS ENTERPRISE  |  softinnovations@outlook.com", 48, 40, 7.5, false, "0.30 0.36 0.37");
-    text("+254100992580", 460, 40, 7.5, true, "0.02 0.35 0.37");
-    text("PAGE " + pageNo, 520, 24, 7, false, "0.45 0.49 0.49");
+    rect(48, 48, 499, 0.8, "0.72 0.78 0.78");
+    text("SOFT INNOVATIONS ENTERPRISE  |  softinnovations@outlook.com", 48, 32, 7, false, muted);
+    text("+254100992580", 457, 32, 7, true, "0.02 0.35 0.37");
+    text("PAGE " + pageNo, 520, 18, 6.5, false, muted);
     const streamText = ops.join("\n");
     const contentId = add("<< /Length " + Buffer.byteLength(streamText, "ascii") + " >>\nstream\n" + streamText + "\nendstream");
     const pageId = add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 " +
-      fontId + " 0 R /F2 " + boldId + " 0 R >> /XObject << /Logo " + logoId + " 0 R >> /ExtGState << /GS1 " +
-      gsId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
+      fontId + " 0 R /F2 " + boldId + " 0 R >> /XObject << /Logo " + logoId +
+      " 0 R >> /ExtGState << /GS1 " + gsId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
     pages.push(pageId);
   };
-  const section = title => {
-    if (y < 105) { finishPage(); beginPage(); }
-    rect(48, y, 499, 23, "0.02 0.37 0.40");
-    text(title, 60, y-15, 9, true, "1 1 1");
-    y -= 36;
+  const ensure = height => {
+    if (y - height < 68) {
+      finishPage();
+      beginPage();
+      text("REQUEST DETAILS (CONTINUED)", 48, 674, 9, true, "0.02 0.37 0.40");
+      y = 653;
+    }
   };
-  const field = (label, value) => {
-    const lines = wrapped(value, 78);
-    const h = Math.max(39, 24 + lines.length*12);
-    if (y-h < 82) { finishPage(); beginPage(); section("REQUEST INFORMATION (CONTINUED)"); }
-    rect(48, y, 499, h, "0.95 0.97 0.97");
-    rect(48, y, 4, h, "0.02 0.48 0.50");
-    text(label, 62, y-14, 7.5, true, "0.20 0.40 0.42");
-    lines.forEach((line,i) => text(line, 62, y-28-i*12, 9.5, false, "0.10 0.14 0.15"));
-    y -= h + 7;
+  const section = title => {
+    ensure(28);
+    rect(48, y, 499, 19, "0.02 0.34 0.37");
+    text(title, 58, y-13, 8, true, "1 1 1");
+    y -= 25;
+  };
+  const card = (x, top, w, label, value, chars, fontSize = 8.8) => {
+    const lines = wrap(value, chars);
+    const lineHeight = 10.5;
+    const h = Math.max(38, 23 + lines.length * lineHeight);
+    rect(x, top, w, h, "0.985 0.992 0.99");
+    outline(x, top, w, h);
+    rect(x, top, 3, h, "0.02 0.48 0.50");
+    text(label.toUpperCase(), x+10, top-12, 6.4, true, "0.18 0.40 0.41");
+    lines.forEach((line, i) => text(line, x+10, top-25-i*lineHeight, fontSize, false, ink));
+    return h;
+  };
+  const pair = (left, right) => {
+    const gap = 9, w = (499-gap)/2;
+    const leftLines = wrap(left[1], 35), rightLines = wrap(right[1], 35);
+    const h = Math.max(38, 23 + Math.max(leftLines.length, rightLines.length)*10.5);
+    ensure(h+6);
+    card(48, y, w, left[0], left[1], 35);
+    card(48+w+gap, y, w, right[0], right[1], 35);
+    y -= h+7;
+  };
+  const full = (label, value, chars = 82) => {
+    const lines = wrap(value, chars);
+    const h = Math.max(39, 23 + lines.length*10.5);
+    ensure(h+6);
+    card(48, y, 499, label, value, chars);
+    y -= h+7;
   };
 
   beginPage();
-  section("REQUEST INFORMATION");
-  for (const [label, value] of fields) field(label, value);
+  section("REQUEST OVERVIEW");
+  pair(["REFERENCE", row.ref], ["CURRENT STATUS", row.status]);
+  pair(["CUSTOMER NAME", row.name], ["PHONE NUMBER", displayPhone]);
+  pair(["EMAIL ADDRESS", row.email], ["SERVICE REQUESTED", row.service]);
+  full("DATE SUBMITTED", issued, 82);
+  section("REQUEST DESCRIPTION");
+  full("CUSTOMER DETAILS", row.details || "No additional details supplied.", 88);
+  full("STAFF NOTE", row.note || "No staff note has been added yet.", 88);
 
-  section("PAYMENT DETAILS");
-  const payText = [
-    "M-PESA PAYBILL: 522533",
-    "ACCOUNT NUMBER: 7899301",
-    "Use your request reference when contacting our team. Confirm any quoted amount",
-    "with Soft Innovations Enterprise before making payment. This document is not proof of payment."
-  ];
-  const payHeight = 76;
-  if (y-payHeight < 82) { finishPage(); beginPage(); section("PAYMENT DETAILS"); }
-  rect(48, y, 499, payHeight, "0.93 0.97 0.96");
-  text(payText[0], 62, y-19, 10, true, "0.02 0.34 0.36");
-  text(payText[1], 62, y-35, 10, true, "0.02 0.34 0.36");
-  text(payText[2], 62, y-52, 8, false);
-  text(payText[3], 62, y-65, 8, false);
-  y -= payHeight + 14;
+  section("PAYMENT INSTRUCTIONS");
+  ensure(62);
+  const payTop = y, payH = 55, half = 245;
+  rect(48, payTop, 499, payH, "0.96 0.98 0.975");
+  outline(48, payTop, 499, payH, "0.55 0.70 0.69");
+  text("M-PESA PAYBILL", 61, payTop-15, 6.5, true, muted);
+  text("522533", 61, payTop-35, 13, true, "0.02 0.34 0.36");
+  ops.push("0.65 0.74 0.74 RG 0.7 w 297 " + (payTop-payH+8) + " m 297 " + (payTop-8) + " l S");
+  text("ACCOUNT NUMBER", 315, payTop-15, 6.5, true, muted);
+  text("7899301", 315, payTop-35, 13, true, "0.02 0.34 0.36");
+  y -= payH+10;
+  text("Confirm any quoted amount with our team before payment. This acknowledgement is not proof of payment.", 52, y, 7.2, false, muted);
+  y -= 18;
 
-  section("DOCUMENT AUTHENTICITY");
-  const authLines = [
-    "This document contains a server-generated HMAC-SHA256 seal tied to the request record.",
-    "The seal can be checked against the current Soft Innovations server record.",
-    "Any change to the protected request details causes verification to fail."
-  ];
-  const authHeight = 94;
-  if (y-authHeight-45 < 82) { finishPage(); beginPage(); section("DOCUMENT AUTHENTICITY"); }
-  rect(48, y, 499, authHeight, "0.95 0.97 0.97");
-  authLines.forEach((line,i) => text(line, 62, y-18-i*13, 8.5, false));
-  text("SERVER SEAL (HMAC-SHA256)", 62, y-59, 7, true, "0.20 0.40 0.42");
-  text(signature, 62, y-83, 7.5, false, "0.15 0.20 0.21");
-  y -= authHeight + 18;
+  section("AUTHENTICITY & VERIFICATION");
+  const authText = "This record is protected by a server-generated HMAC-SHA256 seal. Verify the seal against the current company record; changes to protected request data invalidate it.";
+  const authLines = wrap(authText, 104);
+  const sealLines = wrap(signature, 65);
+  const authH = 32 + authLines.length*9.5 + sealLines.length*9;
+  ensure(authH+6);
+  rect(48, y, 499, authH, "0.985 0.992 0.99");
+  outline(48, y, 499, authH);
+  authLines.forEach((line,i) => text(line, 59, y-13-i*9.5, 7.3, false, ink));
+  const sealY = y-17-authLines.length*9.5;
+  text("SERVER SEAL (SHA-256 HMAC)", 59, sealY, 6.1, true, "0.18 0.40 0.41");
+  sealLines.forEach((line,i) => text(line, 59, sealY-11-i*9, 6.5, false, ink));
+  y -= authH+12;
 
-  if (y < 110) { finishPage(); beginPage(); }
-  rect(48, y, 499, 47, "0.02 0.22 0.24");
-  text("THANK YOU FOR CHOOSING SOFT INNOVATIONS", 62, y-18, 10, true, "1 1 1");
-  text("Keep this acknowledgement and your reference for future follow-up.", 62, y-34, 8, false, "1 1 1");
+  if (y-39 < 65) { finishPage(); beginPage(); }
+  rect(48, y, 499, 36, "0.02 0.22 0.24");
+  text("THANK YOU FOR CHOOSING SOFT INNOVATIONS", 60, y-14, 8.5, true, "1 1 1");
+  text("Keep this acknowledgement and your reference for future follow-up.", 60, y-27, 7, false, "1 1 1");
   finishPage();
 
-  objects[catalogId - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
-  objects[pagesId - 1] = "<< /Type /Pages /Kids [" + pages.map(id => id + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
+  objects[catalogId-1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+  objects[pagesId-1] = "<< /Type /Pages /Kids [" + pages.map(id => id + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
   objects.forEach((object, index) => {
     offsets.push(Buffer.byteLength(pdf, "binary"));
-    pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+    pdf += (index+1) + " 0 obj\n" + object + "\nendobj\n";
   });
   const xref = Buffer.byteLength(pdf, "binary");
-  pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+  pdf += "xref\n0 " + (objects.length+1) + "\n0000000000 65535 f \n";
   for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10, "0") + " 00000 n \n";
-  pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId + " 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  pdf += "trailer\n<< /Size " + (objects.length+1) + " /Root " + catalogId + " 0 R >>\nstartxref\n" + xref + "\n%%EOF";
   return Buffer.from(pdf, "binary");
 }
 function receiptSeal(row) {
