@@ -79,78 +79,127 @@ function wrapPdfLine(value, width = 92) {
   if (line) lines.push(line);
   return lines.length ? lines : [""];
 }
-function buildReceiptPdf(row, signature) {
+function decodeLogoPng(png) {
+  const zlib = require("zlib");
+  if (png.toString("hex", 0, 8) !== "89504e470d0a1a0a") throw new Error("Invalid logo PNG");
+  let width = 0, height = 0, bitDepth = 0, colorType = 0, interlace = 0;
+  const idats = [];
+  for (let p = 8; p < png.length;) {
+    const len = png.readUInt32BE(p), type = png.toString("ascii", p + 4, p + 8);
+    const data = png.subarray(p + 8, p + 8 + len);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+      bitDepth = data[8]; colorType = data[9]; interlace = data[12];
+    } else if (type === "IDAT") idats.push(data);
+    p += 12 + len;
+    if (type === "IEND") break;
+  }
+  if (!width || !height || bitDepth !== 8 || ![2, 6].includes(colorType) || interlace !== 0)
+    throw new Error("Logo PNG must be 8-bit RGB or RGBA, non-interlaced.");
+  const channels = colorType === 6 ? 4 : 3, stride = width * channels;
+  const raw = zlib.inflateSync(Buffer.concat(idats));
+  const pixels = Buffer.alloc(height * stride);
+  let pos = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[pos++], row = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const value = raw[pos++], left = x >= channels ? pixels[row + x - channels] : 0;
+      const up = y ? pixels[row - stride + x] : 0;
+      const upperLeft = y && x >= channels ? pixels[row - stride + x - channels] : 0;
+      let predictor = 0;
+      if (filter === 1) predictor = left;
+      else if (filter === 2) predictor = up;
+      else if (filter === 3) predictor = Math.floor((left + up) / 2);
+      else if (filter === 4) {
+        const q = left + up - upperLeft, a = Math.abs(q-left), b = Math.abs(q-up), c = Math.abs(q-upperLeft);
+        predictor = a <= b && a <= c ? left : b <= c ? up : upperLeft;
+      } else if (filter !== 0) throw new Error("Unsupported PNG filter");
+      pixels[row + x] = (value + predictor) & 255;
+    }
+  }
+  const rgb = Buffer.alloc(width * height * 3);
+  const alpha = colorType === 6 ? Buffer.alloc(width * height) : null;
+  for (let i = 0, j = 0; i < width * height; i++, j += channels) {
+    rgb[i*3] = pixels[j]; rgb[i*3+1] = pixels[j+1]; rgb[i*3+2] = pixels[j+2];
+    if (alpha) alpha[i] = pixels[j+3];
+  }
+  return { width, height, rgb: zlib.deflateSync(rgb), alpha: alpha && zlib.deflateSync(alpha) };
+}
+let logoPromise;
+async function getReceiptLogo() {
+  if (!logoPromise) logoPromise = fetch("https://raw.githubusercontent.com/eliyasande65-lang/SOFTINNOVATIONS/main/public/assets/logo.png")
+    .then(r => { if (!r.ok) throw new Error("Could not load official company logo"); return r.arrayBuffer(); })
+    .then(b => decodeLogoPng(Buffer.from(b)))
+    .catch(e => { logoPromise = null; throw e; });
+  return logoPromise;
+}
+async function buildReceiptPdf(row, signature) {
+  const logo = await getReceiptLogo();
   const issued = new Date(row.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
   const fields = [
-    ["REQUEST REFERENCE", row.ref],
-    ["REQUEST STATUS", row.status],
-    ["CUSTOMER", row.name],
-    ["EMAIL", row.email],
-    ["PHONE", row.phone],
-    ["SERVICE REQUESTED", row.service],
-    ["SUBMITTED", issued],
-    ["REQUEST DETAILS", row.details || "No additional details supplied."],
+    ["REQUEST REFERENCE", row.ref], ["REQUEST STATUS", row.status], ["CUSTOMER", row.name],
+    ["EMAIL", row.email], ["PHONE", row.phone], ["SERVICE REQUESTED", row.service],
+    ["SUBMITTED", issued], ["REQUEST DETAILS", row.details || "No additional details supplied."],
     ["STAFF NOTE", row.note || "No staff note has been added yet."]
   ];
   const lines = [
-    "SOFT INNOVATIONS ENTERPRISE",
-    "SERVICE REQUEST RECEIPT",
-    "SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA",
-    "",
+    "SECURITY  |  ENERGY  |  TECHNOLOGY  |  SOFTWARE  |  MEDIA", "",
     "This document confirms that the service enquiry below was received by Soft Innovations Enterprise.",
     "It is a request acknowledgement, not an invoice, payment receipt or confirmation that work has begun.",
-    "",
-    "REQUEST INFORMATION",
+    "", "REQUEST INFORMATION",
     ...fields.flatMap(([label, value]) => [label + ": " + value, ""]),
-    "PAYMENT INFORMATION",
-    "M-PESA PAYBILL: 522533",
-    "ACCOUNT NUMBER: 7899301",
+    "PAYMENT INFORMATION", "M-PESA PAYBILL: 522533", "ACCOUNT NUMBER: 7899301",
     "Use the reference above when contacting us about this request. Confirm any quoted amount",
     "with Soft Innovations Enterprise before making payment. This document does not prove payment.",
-    "",
-    "DOCUMENT AUTHENTICITY",
-    "Server seal (HMAC-SHA256):",
-    signature,
+    "", "DOCUMENT AUTHENTICITY", "Server seal (HMAC-SHA256):", signature,
     "This seal is generated from the request record held by Soft Innovations Enterprise.",
-    "Changes to the request details will cause the seal verification to fail.",
-    "",
+    "Changes to the request details will cause the seal verification to fail.", "",
     "Thank you for contacting Soft Innovations Enterprise.",
     "Keep this document and your request reference for follow-up.",
     "Email: softinnovations@outlook.com  |  Phone: 0100992580",
     "© " + new Date().getFullYear() + " Soft Innovations Enterprise. All rights reserved."
   ].flatMap(line => wrapPdfLine(line, 92));
-  const documentHeading = lines.splice(0, 2);
   const chunks = [];
-  while (lines.length) chunks.push(lines.splice(0, 43));
+  while (lines.length) chunks.push(lines.splice(0, 41));
   const objects = [];
   const add = value => { objects.push(value); return objects.length; };
-  const catalogId = add("");
-  const pagesId = add("");
+  const catalogId = add(""), pagesId = add("");
   const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const gsId = add("<< /Type /ExtGState /ca 0.085 /CA 0.085 >>");
+  let maskId = null;
+  if (logo.alpha) {
+    const maskData = logo.alpha.toString("binary");
+    maskId = add("<< /Type /XObject /Subtype /Image /Width " + logo.width + " /Height " + logo.height +
+      " /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length " + logo.alpha.length +
+      " >>\nstream\n" + maskData + "\nendstream");
+  }
+  const logoData = logo.rgb.toString("binary");
+  const logoId = add("<< /Type /XObject /Subtype /Image /Width " + logo.width + " /Height " + logo.height +
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length " + logo.rgb.length +
+    (maskId ? " /SMask " + maskId + " 0 R" : "") + " >>\nstream\n" + logoData + "\nendstream");
   const pageIds = [];
+  const logoW = 112, logoH = logoW * logo.height / logo.width;
   for (const pageLines of chunks) {
     const stream = [];
-    stream.push("q 0.94 g BT /F1 82 Tf 0.707 0.707 -0.707 0.707 245 325 Tm (SI) Tj ET /F1 34 Tf 0.707 0.707 -0.707 0.707 145 275 Tm (SOFT INNOVATIONS) Tj ET Q");
-    stream.push("0.02 0.20 0.22 rg 50 790 495 3 re f");
-    stream.push("BT /F1 17 Tf 0.02 0.20 0.22 rg 50 755 Td (" + pdfSafe(documentHeading[0] || "") + ") Tj ET");
-    stream.push("BT /F1 10 Tf 0.25 0.30 0.32 rg 50 735 Td (" + pdfSafe(documentHeading[1] || "") + ") Tj ET");
-    let y = 708;
-    for (let i = 0; i < pageLines.length; i++) {
-      const line = pageLines[i];
+    stream.push("q /GS1 gs " + (logoW*2.25) + " 0 0 " + (logoH*2.25) + " " + (297.5-logoW*1.125) + " " + (421-logoH*1.125) + " cm /Logo Do Q");
+    stream.push("q " + logoW + " 0 0 " + logoH + " " + ((595-logoW)/2) + " 770 cm /Logo Do Q");
+    stream.push("0.02 0.20 0.22 rg 50 760 495 2 re f");
+    stream.push("BT /F1 10 Tf 0.25 0.30 0.32 rg 50 742 Td (" + pdfSafe("SERVICE REQUEST RECEIPT") + ") Tj ET");
+    let y = 720;
+    for (const line of pageLines) {
       const isSection = ["REQUEST INFORMATION", "PAYMENT INFORMATION", "DOCUMENT AUTHENTICITY"].includes(line);
       if (isSection) {
         stream.push("0.02 0.45 0.49 rg 50 " + (y - 3) + " 495 18 re f");
         stream.push("BT /F1 10 Tf 1 1 1 rg 58 " + y + " Td (" + pdfSafe(line) + ") Tj ET");
-      } else {
-        stream.push("BT /F1 9 Tf 0.12 0.16 0.18 rg 55 " + y + " Td (" + pdfSafe(line) + ") Tj ET");
-      }
+      } else stream.push("BT /F1 9 Tf 0.12 0.16 0.18 rg 55 " + y + " Td (" + pdfSafe(line) + ") Tj ET");
       y -= 14;
     }
     stream.push("0.4 0.45 0.46 rg 50 38 495 0.7 re f");
     stream.push("BT /F1 8 Tf 0.35 0.39 0.4 rg 50 24 Td (SOFT INNOVATIONS ENTERPRISE  |  OFFICIAL REQUEST ACKNOWLEDGEMENT) Tj ET");
     const streamText = stream.join("\n");
     const contentId = add("<< /Length " + Buffer.byteLength(streamText, "ascii") + " >>\nstream\n" + streamText + "\nendstream");
-    const pageId = add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 " + fontId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
+    const pageId = add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 " + fontId +
+      " 0 R >> /XObject << /Logo " + logoId + " 0 R >> /ExtGState << /GS1 " + gsId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
     pageIds.push(pageId);
   }
   objects[catalogId - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
@@ -178,7 +227,7 @@ app.get("/api/applications/:ref/receipt", limit(20), wrap(async (req, res) => {
   if (!row || digits(row.phone) !== digits(req.query.phone))
     return res.status(404).json({ error: "Receipt not found. Check the reference and phone number." });
   const seal = receiptSeal(row);
-  const pdf = buildReceiptPdf(row, seal);
+  const pdf = await buildReceiptPdf(row, seal);
   res.set({
     "Content-Type": "application/pdf",
     "Content-Disposition": 'attachment; filename="Soft-Innovations-' + row.ref + '.pdf"',
