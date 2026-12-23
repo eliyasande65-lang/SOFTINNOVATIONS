@@ -254,13 +254,13 @@ async function buildReceiptPdf(row, signature) {
     "The seal can be checked against the current Soft Innovations server record.",
     "Any change to the protected request details causes verification to fail."
   ];
-  const authHeight = 70;
+  const authHeight = 94;
   if (y-authHeight-45 < 82) { finishPage(); beginPage(); section("DOCUMENT AUTHENTICITY"); }
   rect(48, y, 499, authHeight, "0.95 0.97 0.97");
   authLines.forEach((line,i) => text(line, 62, y-18-i*13, 8.5, false));
   text("SERVER SEAL (HMAC-SHA256)", 62, y-59, 7, true, "0.20 0.40 0.42");
   text(signature, 62, y-83, 7.5, false, "0.15 0.20 0.21");
-  y -= authHeight + 55;
+  y -= authHeight + 18;
 
   if (y < 110) { finishPage(); beginPage(); }
   rect(48, y, 499, 47, "0.02 0.22 0.24");
