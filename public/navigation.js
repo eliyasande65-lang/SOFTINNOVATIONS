@@ -4,7 +4,7 @@
  const header=document.querySelector('header');if(!header)return;
  let nav=document.getElementById('nav');if(!nav){nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main navigation');document.body.insertBefore(nav,document.querySelector('main'));}
  const links=[['index.html','Home','home'],['services.html','Services','services'],['security-energy.html','Security','shield'],['solar.html','Solar Energy Solutions','tech'],['technology.html','Tech Utilities','tech'],['software.html','Software & Development','code'],['media.html','Media','media'],['about-contact.html','About & Contact','about'],['track.html','Track request','track']];
- const rawPath=decodeURIComponent(location.pathname).replace(/\\/+$/,'');
+ const rawPath=decodeURIComponent(location.pathname).replace(/\/+$/,'');
  const pageName=rawPath.split('/').pop().toLowerCase();
  const current=(!pageName||pageName==='index'||pageName==='index.html')?'index.html':pageName.endsWith('.html')?pageName:pageName+'.html';
  nav.innerHTML='<div class="side-brand"><a href="index.html" aria-label="Soft Innovations home"><img src="assets/logo.png" alt="Soft Innovations Enterprise logo"><span>SOFT INNOVATIONS</span></a><button id="side-close" type="button" aria-label="Close navigation">'+icon('close')+'</button></div><div class="side-heading">MAIN MENU</div>'+links.map(([href,label,ico])=>'<a href="'+href+'"'+(current===href.toLowerCase()?' class="active" aria-current="page"':'')+'>'+icon(ico)+'<span>'+label+'</span></a>').join('')+'<div class="side-divider"></div><div class="side-heading">INFORMATION</div><a href="privacy.html">'+icon('privacy')+'<span>Privacy policy</span></a><a href="terms.html">'+icon('terms')+'<span>Terms of service</span></a>';
