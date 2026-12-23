@@ -44,7 +44,7 @@
       await shown;
       if (--pending === 0) { clearTimeout(slow); busy.close(); }
     }
-    if (args[0] === "/api/applications") receipt(result.ref, args[1].email);
+    if (args[0] === "/api/applications") receipt(result.ref, args[1].email, args[1].phone);
     return result;
   };
 
@@ -76,12 +76,15 @@
   .tick svg{width:36px;fill:none;stroke:#fff;stroke-width:3}
   .code{width:100%;margin:14px 0;padding:16px;border:2px dashed var(--cyan);border-radius:12px;background:var(--card);color:var(--cyan);font:800 1.5rem monospace;cursor:pointer;user-select:all}`;
   document.head.appendChild(extra);
-  function receipt(ref, email) {
+  function receipt(ref, email, phone) {
     const d = document.createElement("dialog");
     d.id = "receipt";
-    d.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><h2>Request sent</h2><p>Your tracking number. Tap it to copy.</p><button type="button" class="code"></button><p role="status"></p><a class="btn">Resend to my email</a><a class="btn secondary" href="track.html">Track request</a><button type="button" class="btn secondary">Close</button>';
+    d.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><h2>Request sent</h2><p>Your tracking number. Tap it to copy.</p><button type="button" class="code"></button><p role="status"></p><a class="btn" id="download-receipt">Download request PDF</a><a class="btn">Resend to my email</a><a class="btn secondary" href="track.html">Track request</a><button type="button" class="btn secondary">Close</button>';
     const code = d.querySelector(".code");
     code.textContent = ref;
+    const download = d.querySelector("#download-receipt");
+    download.href = API_URL + "/api/applications/" + encodeURIComponent(ref) + "/receipt?phone=" + encodeURIComponent(phone || "");
+    download.setAttribute("download", "Soft-Innovations-" + ref + ".pdf");
     code.onclick = async () => {
       let ok = true;
       try { await navigator.clipboard.writeText(ref); } catch { ok = false; }
