@@ -224,3 +224,5 @@ main,body:not(.sub) footer{margin-left:258px}
 .scroll-reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none;transition:none}}
+
+.home-hero::before,.home-hero::after{content:none!important}
