@@ -6,7 +6,8 @@
 3. `npx wrangler dev` serves the site on port 8787.
 
 ## Deploy
-- **Render:** web service from GitHub, build `npm install`, start `npm start`, add the variables from `.env.example`.
+- **Render:** web service from GitHub, build `npm install`, start `npm start`, add the variables from `.env.example`, including `GEMINI_API_KEY`.
+- **SoftInnov Assistant:** the public floating assistant is loaded by `public/navigation.js` on public pages and excluded from `/admin.html`. Its browser UI is `public/assistant.js`; requests go to `/api/assistant` in `server.js`, which calls Gemini `gemini-3.1-flash-lite`. Set `GEMINI_API_KEY` in the Render service environment (or in your local, untracked `.env` file). Do not put a real key in `.env.example`, frontend JavaScript, or GitHub.
 - **Cloudflare:** set `API_URL` in `public/config.js` to the Render URL, then `npx wrangler deploy`.
 - Set `FRONTEND_ORIGIN` to your site's address(es), comma separated, without a trailing slash.
 - For Google sign-in, set the same client ID in `config.js` and on Render.
