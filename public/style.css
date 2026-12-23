@@ -81,7 +81,9 @@ main,body:not(.sub) footer{margin-left:258px}
 .contact-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(300px,1.3fr);gap:22px;align-items:start;text-align:left}
 .request-form{width:100%;max-width:none;text-align:left}.request-form input,.request-form select,.request-form textarea{text-align:left}.request-form .btn{justify-self:start}
 .contact-note{position:sticky;top:95px}
-#nav a[aria-current="page"]{background:#ffffff22;color:#fff;border-left:3px solid #9affff}
+#nav a[aria-current="page"],#nav a.active{background:linear-gradient(100deg,#087b80,#006064);color:#fff;border-left:4px solid #a8ffff;box-shadow:inset 0 0 0 1px #bfffff35,0 5px 14px #001d2040;font-weight:800}
+#nav a[aria-current="page"] .side-icon,#nav a.active .side-icon{color:#baffff}
+#nav a[aria-current="page"] span,#nav a.active span{color:#fff}
 @media(max-width:760px){.page-hero{padding:54px 6% 42px}.split-panel,.contact-layout{grid-template-columns:1fr}.contact-note{position:static}.brand-home img{width:42px;height:42px}.feature-card{min-height:0}}
 
 .service-photo{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;margin:0 0 12px}
