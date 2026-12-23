@@ -79,7 +79,7 @@
   function receipt(ref, email, phone) {
     const d = document.createElement("dialog");
     d.id = "receipt";
-    d.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><h2>Request sent</h2><p>Your tracking number. Tap it to copy.</p><button type="button" class="code"></button><p role="status"></p><a class="btn" id="download-receipt">Download request PDF</a><a class="btn">Resend to my email</a><a class="btn secondary" href="track.html">Track request</a><button type="button" class="btn secondary">Close</button>';
+    d.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><h2>Request sent</h2><p>Your tracking number. Tap it to copy.</p><button type="button" class="code"></button><p role="status"></p><a class="btn" id="download-receipt">Download request PDF</a><a class="btn" id="email-receipt">Resend to my email</a><a class="btn secondary" href="track.html">Track request</a><button type="button" class="btn secondary">Close</button>';
     const code = d.querySelector(".code");
     code.textContent = ref;
     const download = d.querySelector("#download-receipt");
@@ -90,7 +90,7 @@
       try { await navigator.clipboard.writeText(ref); } catch { ok = false; }
       d.querySelector("[role=status]").textContent = ok ? "Copied" : "Select the number and copy it";
     };
-    d.querySelector("a").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Soft Innovations tracking number " + ref) + "&body=" + encodeURIComponent("Tracking number: " + ref + "\nTrack it at " + new URL("track.html", location.href));
+    d.querySelector("#email-receipt").href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Soft Innovations tracking number " + ref) + "&body=" + encodeURIComponent("Tracking number: " + ref + "\nTrack it at " + new URL("track.html", location.href));
     d.querySelector("button.btn").onclick = () => d.close();
     d.onclose = () => d.remove();
     document.body.appendChild(d);
