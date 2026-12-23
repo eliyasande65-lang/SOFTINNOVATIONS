@@ -130,7 +130,7 @@ function buildReceiptPdf(row, signature) {
   const pageIds = [];
   for (const pageLines of chunks) {
     const stream = [];
-    stream.push("q 0.94 g BT /F1 42 Tf 0.707 0.707 -0.707 0.707 165 330 Tm (SOFT INNOVATIONS) Tj ET Q");
+    stream.push("q 0.94 g BT /F1 82 Tf 0.707 0.707 -0.707 0.707 245 325 Tm (SI) Tj ET /F1 34 Tf 0.707 0.707 -0.707 0.707 145 275 Tm (SOFT INNOVATIONS) Tj ET Q");
     stream.push("0.02 0.20 0.22 rg 50 790 495 3 re f");
     stream.push("BT /F1 17 Tf 0.02 0.20 0.22 rg 50 755 Td (" + pdfSafe(documentHeading[0] || "") + ") Tj ET");
     stream.push("BT /F1 10 Tf 0.25 0.30 0.32 rg 50 735 Td (" + pdfSafe(documentHeading[1] || "") + ") Tj ET");
