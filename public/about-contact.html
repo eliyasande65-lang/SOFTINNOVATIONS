@@ -14,6 +14,44 @@
     <link rel="icon" href="/assets/favicon.png?v=1" type="image/png" sizes="512x519">
     <link rel="shortcut icon" href="/assets/favicon.png?v=1" type="image/png">
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .application-history { margin: 2rem 0; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--line, rgba(128,128,128,.25)); border-radius: 22px; background: var(--panel, rgba(128,128,128,.06)); }
+        .history-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
+        .history-heading h2 { margin:.25rem 0 .35rem; }
+        .history-heading .section-intro { margin:0; }
+        .history-list { display:grid; gap:.8rem; }
+        .history-entry { overflow:hidden; border:1px solid var(--line, rgba(128,128,128,.25)); border-radius:15px; background:var(--surface, rgba(255,255,255,.035)); transition:border-color .2s, background .2s; }
+        .history-entry[open] { border-color:#168b91; background:rgba(0,128,135,.045); }
+        .history-entry summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.1rem; cursor:pointer; list-style:none; }
+        .history-entry summary::-webkit-details-marker { display:none; }
+        .history-entry-main { display:grid; gap:.35rem; min-width:0; }
+        .history-service { font-size:1rem; overflow-wrap:anywhere; }
+        .history-meta { color:var(--muted, #888); font-size:.82rem; }
+        .history-entry-right { display:flex; align-items:center; gap:.8rem; flex-shrink:0; }
+        .history-status { display:inline-flex; align-items:center; padding:.35rem .65rem; border-radius:999px; background:rgba(0,128,135,.12); color:var(--accent, #168b91); font-size:.75rem; font-weight:700; text-transform:capitalize; }
+        .history-chevron { color:var(--muted, #888); font-size:1.25rem; transition:transform .2s; }
+        .history-entry[open] .history-chevron { transform:rotate(180deg); }
+        .history-details { display:grid; gap:0; padding:.2rem 1.1rem 1.1rem; border-top:1px solid var(--line, rgba(128,128,128,.18)); }
+        .history-detail-row { display:grid; grid-template-columns:minmax(115px,.7fr) minmax(0,1.5fr); gap:1rem; padding:.7rem 0; border-bottom:1px solid var(--line, rgba(128,128,128,.12)); }
+        .history-detail-label { color:var(--muted, #888); font-size:.84rem; }
+        .history-detail-value { font-size:.9rem; font-weight:600; overflow-wrap:anywhere; white-space:pre-wrap; }
+        .history-track-link { justify-self:start; margin-top:1rem; color:var(--accent, #168b91); font-weight:700; text-decoration:none; }
+        .history-empty { padding:2rem 1rem; text-align:center; border:1px dashed var(--line, rgba(128,128,128,.3)); border-radius:15px; }
+        .history-empty-icon { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%; background:rgba(0,128,135,.12); color:var(--accent, #168b91); font-size:1.5rem; }
+        .history-empty h3 { margin:.8rem 0 .25rem; }
+        .history-empty p { margin:0; color:var(--muted, #888); }
+        @media(max-width:560px) {
+            .history-heading { flex-direction:column; }
+            .history-entry summary { align-items:flex-start; padding:.9rem; }
+            .history-entry-right { flex-direction:column-reverse; align-items:flex-end; gap:.25rem; }
+            .history-status { font-size:.68rem; }
+            .history-meta { font-size:.75rem; }
+            .history-details { padding: .2rem .9rem .9rem; }
+            .history-detail-row { grid-template-columns:1fr; gap:.25rem; }
+        }
+    </style>
+
 </head>
 
 <body class="sub">
@@ -40,10 +78,16 @@
                     requirements, scope, pricing and timing before work begins.</p>
             </div>
         </section>
-        <section id="history" hidden>
-            <h2>Your application history</h2>
-            <div id="history-list" class="grid"></div>
-            <button type="button" class="btn secondary" id="signout">Sign out</button>
+        <section id="history" class="application-history" hidden>
+            <div class="history-heading">
+                <div>
+                    <div class="eyebrow">Your account</div>
+                    <h2>Your application history</h2>
+                    <p class="section-intro">Review your previous service requests. Select any request to see its details.</p>
+                </div>
+                <button type="button" class="btn secondary" id="signout">Sign out</button>
+            </div>
+            <div id="history-list" class="history-list" aria-live="polite"></div>
         </section>
         <section id="request">
             <h2>Contact &amp; service enquiries</h2>
@@ -133,12 +177,45 @@
             section.hidden = false; list.textContent = "Loading your applications…";
             try {
                 const { requests } = await api("/api/history", { credential });
-                list.textContent = requests.length ? "" : "No applications yet. Your requests will appear here.";
+                list.replaceChildren();
+                if (!requests.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "history-empty";
+                    empty.innerHTML = '<span class="history-empty-icon" aria-hidden="true">⌁</span><h3>No applications yet</h3><p>Your submitted service requests will appear here.</p>';
+                    list.append(empty);
+                }
                 for (const q of requests) {
-                    const item = document.createElement("article"); item.className = "feature-card";
-                    const h = document.createElement("h3"); h.textContent = q.service;
-                    const p = document.createElement("p"); p.textContent = q.status + " • " + new Date(q.created_at).toLocaleDateString("en-KE", { dateStyle: "medium" }) + " • " + q.ref;
-                    item.append(h, p); list.append(item);
+                    const item = document.createElement("details");
+                    item.className = "history-entry";
+                    const summary = document.createElement("summary");
+                    const main = document.createElement("span"); main.className = "history-entry-main";
+                    const title = document.createElement("strong"); title.className = "history-service"; title.textContent = q.service || "Service request";
+                    const meta = document.createElement("span"); meta.className = "history-meta";
+                    const date = new Date(q.created_at);
+                    meta.textContent = (Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleDateString("en-KE", { dateStyle: "medium" })) + " · Ref " + (q.ref || "—");
+                    main.append(title, meta);
+                    const right = document.createElement("span"); right.className = "history-entry-right";
+                    const status = document.createElement("span"); status.className = "history-status";
+                    status.textContent = q.status || "Pending";
+                    const arrow = document.createElement("span"); arrow.className = "history-chevron"; arrow.setAttribute("aria-hidden", "true"); arrow.textContent = "⌄";
+                    right.append(status, arrow);
+                    summary.append(main, right);
+                    const body = document.createElement("div"); body.className = "history-details";
+                    const addDetail = (label, value) => {
+                        if (value === undefined || value === null || value === "") return;
+                        const row = document.createElement("div"); row.className = "history-detail-row";
+                        const key = document.createElement("span"); key.className = "history-detail-label"; key.textContent = label;
+                        const val = document.createElement("span"); val.className = "history-detail-value"; val.textContent = String(value);
+                        row.append(key, val); body.append(row);
+                    };
+                    addDetail("Service", q.service);
+                    addDetail("Current status", q.status || "Pending");
+                    addDetail("Reference number", q.ref);
+                    addDetail("Submitted on", Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-KE", { dateStyle: "full", timeStyle: "short" }));
+                    addDetail("Description", q.details || q.description);
+                    const track = document.createElement("a"); track.className = "history-track-link"; track.href = "track.html"; track.textContent = "Track this request →";
+                    body.append(track);
+                    item.append(summary, body); list.append(item);
                 }
             } catch (err) { if (err.status === 401) { signOut(); say(err.message); } else list.textContent = "Your history could not be loaded. Try again shortly."; }
         }
