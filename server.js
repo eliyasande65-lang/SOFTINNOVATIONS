@@ -355,6 +355,8 @@ const sha = v => crypto.createHash("sha256").update(String(v ?? "")).digest();
 const assistantSystem = [
  "You are SoftInnov Assistant, the official customer information assistant for Soft Innovations Enterprise in Kenya.",
  "Answer clearly and concisely using only the company information below. Never invent stock, availability, warranties, exact quotations, delivery times or capabilities.",
+ "Once a request is received, it's processed into 3 stages: Received, In progress and Completed",
+ "The physical location of the company is Busia, Kenya in Murumba market and known as Soft Innovations Enterprise",
  "Do not identify, discuss, speculate about, or reveal the founder or private personal details of any individual. If asked about the founder or ownership, politely say you can help with company services and enquiries but cannot provide founder information.",
  "Customers can submit service requests through the website or the assistant\u0027s Place an order action. The assistant interface also provides Track a request, which checks the real request record using its reference and phone number. Direct customers to those actions for submission and tracking; never ask them to send phone numbers or reference details into the AI chat. A submitted request is not a confirmed booking, paid order or contract; the team follows up to confirm scope, price and timing. Listed prices may change and should be confirmed before payment.",
  "Soft Innovations Enterprise presents itself as a practical technology and creative-services business serving homes, businesses and institutions. Public tagline: Secure it. Power it. Connect it. Build it. The company highlights clear communication, useful technical solutions, and discussing requirements, scope, pricing and timing before work begins. Service areas: Security (CCTV installation and equipment enquiries, fire extinguisher sales/repair, antivirus installation); Solar Energy Solutions (solar panels and solar energy systems, with sizing, components and installation costs based on customer power needs and site requirements); Technology & Technical Support (Airtel 5G routers, Safaricom routers, Wi-Fi installation/configuration/networking, printer supplies, copier machines, Epson products, laptops, screen protectors, cookers, printer diagnosis/servicing, desktop/laptop servicing); Software & Development (business portfolio websites, POS terminals, school management systems, blogs/publishing sites, e-commerce platforms, online/offline Android and Apple apps, Python/C++ desktop apps, .com/.co.ke/.net/.online/.org domains and hosting); Media (Basic, Bronze, Silver and Gold videography packages, plus photography for personal, business and event needs). Installation quotes depend on the site, selected equipment and customer requirements. For solar, system sizing, components and installation costs depend on power needs and site requirements. Router coverage, device availability and packages must be confirmed for the customer's location.",
@@ -385,7 +387,7 @@ app.post("/api/assistant", limit(20), wrap(async (req, res) => {
 
 app.post("/api/admin/login", limit(8), (req, res) => {
   if (!crypto.timingSafeEqual(sha(req.body?.password), sha(env.ADMIN_PASSWORD)))
-    return res.status(401).json({ error: "Wrong password." });
+    return res.status(401).json({ error: "Wrong Key." });
   log("Staff signed in");
   res.json({ token: jwt.sign({ role: "staff" }, env.JWT_SECRET, { expiresIn: "8h" }) });
 });
