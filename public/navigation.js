@@ -3,7 +3,7 @@
  const icon=n=>'<svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[n]+'</svg>';
  const header=document.querySelector('header');if(!header)return;
  let nav=document.getElementById('nav');if(!nav){nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main navigation');document.body.insertBefore(nav,document.querySelector('main'));}
- const links=[['index.html','Home','home'],['services.html','Services','services'],['security-energy.html','Security','shield'],['solar.html','Solar Energy Solutions','tech'],['technology.html','Tech Utilities','tech'],['software.html','Software & Development','code'],['media.html','Media','media'],['about-contact.html','About & Contact','about'],['track.html','Track request','track']];
+ const links=[['index.html','Home','home'],['services.html','Services','services'],['security-energy.html','Security','shield'],['solar.html','Solar Energy Solutions','tech'],['technology.html','Tech Utilities','tech'],['software.html','Software & Development','code'],['media.html','Media','media'],['branding.html','Branding','media'],['about-contact.html','About & Contact','about'],['track.html','Track request','track']];
  const rawPath=decodeURIComponent(location.pathname).replace(/\/+$/,'');
  const pageName=rawPath.split('/').pop().toLowerCase();
  const current=(!pageName||pageName==='index'||pageName==='index.html')?'index.html':pageName.endsWith('.html')?pageName:pageName+'.html';
@@ -21,8 +21,16 @@
  if(window.matchMedia('(max-width: 760px)').matches)close();
  if (!/\/admin\.html$/i.test(location.pathname)) {
   const assistantScript=document.createElement('script');
-  assistantScript.src='/assistant.js';
+  assistantScript.src='assistant.js';
   assistantScript.defer=true;
   document.body.appendChild(assistantScript);
  }
+})();
+
+(() => {
+ const box=document.createElement('div');box.className='quick-contact';
+ box.innerHTML='<a href="https://wa.me/254100992580" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+254100992580">Call</a>';
+ document.body.appendChild(box);
+ const foot=document.querySelector('footer');
+ if(foot){const p=document.createElement('p');p.innerHTML='<a href="tel:+254100992580">+254 100 992 580</a> | <a href="mailto:softinnovations@outlook.com">softinnovations@outlook.com</a>';foot.appendChild(p);}
 })();

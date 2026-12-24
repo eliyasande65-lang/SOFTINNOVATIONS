@@ -45,7 +45,7 @@
   const f=document.createElement("form");f.className="action-form";
   const name=input("name","Your full name");const email=input("email","you@example.com","email");const phone=input("phone","07XX XXX XXX","tel");
   const service=document.createElement("select");service.name="service";service.required=true;
-  [["","Choose a service"],["Security","Security / CCTV / Fire safety"],["Solar Energy Solutions","Solar energy solutions"],["Technology & Technical Support","Technology / routers / devices / repairs"],["Software & Development","Software / website / app development"],["Media","Photography / videography"],["Other","Other enquiry"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;service.appendChild(o);});
+  [["","Choose a service"],["Security","Security / CCTV / Fire safety"],["Solar Energy Solutions","Solar energy solutions"],["Technology & Technical Support","Technology / routers / devices / repairs"],["Software & Development","Software / website / app development"],["Media","Photography / videography"],["Branding","Branding / T-shirts / stickers / banners"],["Other","Other enquiry"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;service.appendChild(o);});
   const details=document.createElement("textarea");details.name="details";details.maxLength=2000;details.required=true;details.placeholder="Describe what you need, quantities, location or specifications…";
   const submit=document.createElement("button");submit.textContent="Review request";
   f.append(label("Full name",name),label("Email address",email),label("Phone number",phone),label("Service",service),label("Request details",details),submit);c.appendChild(f);

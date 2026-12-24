@@ -1,4 +1,4 @@
-const CACHE_NAME = "soft-innovations-v3";
+const CACHE_NAME = "soft-innovations-v5";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -7,6 +7,9 @@ const APP_SHELL = [
   "/technology.html",
   "/software.html",
   "/media.html",
+  "/solar.html",
+  "/branding.html",
+  "/assistant.js",
   "/about-contact.html",
   "/track.html",
   "/privacy.html",

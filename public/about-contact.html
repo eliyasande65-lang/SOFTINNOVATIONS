@@ -40,6 +40,11 @@
                     requirements, scope, pricing and timing before work begins.</p>
             </div>
         </section>
+        <section id="history" hidden>
+            <h2>Your application history</h2>
+            <div id="history-list" class="grid"></div>
+            <button type="button" class="btn secondary" id="signout">Sign out</button>
+        </section>
         <section id="request">
             <h2>Contact &amp; service enquiries</h2>
             <p class="section-intro">Use the form below to tell us what you need. Provide accurate contact details so
@@ -55,6 +60,7 @@
                         class="text-link" href="track.html">Track an existing request →</a>
                 </div>
                 <form id="form" class="request-form">
+<p id="chosen" class="chosen" aria-live="polite" hidden></p>
                     <div id="google"><button type="button" class="btn secondary" id="gbtn">Sign in with Google</button>
                     </div><input name="name" placeholder="Your name" aria-label="Your name" required><input name="email"
                         type="email" placeholder="Email address" aria-label="Email address" required><input name="phone"
@@ -89,7 +95,7 @@
                         <option>Gold videography</option>
                         <option>Photography</option>
                         <option>Other enquiry</option>
-                    </select><textarea name="details" rows="5"
+                    <option>T-shirt branding</option><option>Stickers</option><option>Banner design</option><option>Logo design</option><option>Business cards &amp; flyers</option><option>Branded merchandise</option></select><textarea name="details" rows="5"
                         placeholder="Describe what you need, your location and any relevant details"
                         aria-label="Additional details"></textarea><button class="btn" type="submit">Send service
                         request</button>
@@ -99,7 +105,7 @@
         </section>
     </main>
     <footer><strong>Soft Innovations Enterprise</strong>
-        <p>Security • Energy • Internet &amp; Wi-Fi • Technical Support • Software • Media</p>
+        <p>Security • Energy • Internet &amp; Wi-Fi • Technical Support • Software • Media • Branding</p>
         <p>© <span id="year"></span> Soft Innovations Enterprise. All rights reserved.</p><a href="privacy.html">Privacy
             Policy</a> | <a href="terms.html">Terms of Service</a>
     </footer>
@@ -109,11 +115,45 @@
     <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
     <script>
         let credential = null;
-        if (GOOGLE_CLIENT_ID) { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = () => { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { credential = r.credential; applySignedIn(); } }); google.accounts.id.renderButton(document.getElementById("google"), { theme: "outline", size: "large", width: 240 }); }; document.head.appendChild(s); } else { document.getElementById("gbtn").onclick = () => document.getElementById("status").textContent = "Google sign-in is not configured yet."; }
-        function applySignedIn() { if (!credential) return; const part = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); const user = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0)))); const f = document.getElementById("form").elements; f.name.value = user.name || ""; f.email.value = user.email; f.name.hidden = !!user.name; f.email.hidden = true; document.getElementById("google").hidden = true; document.getElementById("status").textContent = "Signed in as " + user.email; }
-        document.getElementById("form").onsubmit = async e => { e.preventDefault(); const form = e.target, status = document.getElementById("status"), button = form.querySelector("button[type=submit]"); button.disabled = true; status.textContent = "Sending…"; try { const { ref } = await api("/api/applications", { ...Object.fromEntries(new FormData(form)), credential }); form.reset(); credential = null; status.innerHTML = `Request sent. Save your reference to track it: <span style= "font-weight:bold; background-color:cadetblue; padding:2px; cursor:pointer; border-radius:3px; width:fit-content; height:fit-content;">${ref}</span>`;
-                                                                                                                                                                                                                                                                        status.style.display="block";
-                                                                                                                                                                                                                                                                        } catch (err) { status.innerHTML = err.status ? err.message : `<span style="background:red; font-weight:bold">Your request was not sent. Check your connection and try again.</span>`; status.style.display="block"; } button.disabled = false; };
+        const form = document.getElementById("form"), statusBox = document.getElementById("status"), service = document.getElementById("service");
+        const prices = { "Basic videography": "KSh 15,000", "Bronze videography": "KSh 20,000", "Silver videography": "KSh 35,000", "Gold videography": "KSh 70,000" };
+        function say(text) { statusBox.textContent = text; statusBox.style.display = "block"; }
+        function showChosen() { const v = service.value, box = document.getElementById("chosen"); box.hidden = !v; box.textContent = v ? "You are requesting: " + v + (prices[v] ? " package, " + prices[v] : "") : ""; }
+        service.addEventListener("change", showChosen);
+        const readToken = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+        function signOut() { credential = null; try { sessionStorage.removeItem("gcred"); } catch {} form.elements.name.hidden = form.elements.email.hidden = false; form.elements.name.value = form.elements.email.value = ""; document.getElementById("google").hidden = false; document.getElementById("history").hidden = true; }
+        function applySignedIn() {
+            const user = readToken(credential), f = form.elements;
+            f.name.value = user.name || ""; f.email.value = user.email; f.name.hidden = !!user.name; f.email.hidden = true;
+            document.getElementById("google").hidden = true; say("Signed in as " + user.email);
+            loadHistory();
+        }
+        async function loadHistory() {
+            const section = document.getElementById("history"), list = document.getElementById("history-list");
+            section.hidden = false; list.textContent = "Loading your applications…";
+            try {
+                const { requests } = await api("/api/history", { credential });
+                list.textContent = requests.length ? "" : "No applications yet. Your requests will appear here.";
+                for (const q of requests) {
+                    const item = document.createElement("article"); item.className = "feature-card";
+                    const h = document.createElement("h3"); h.textContent = q.service;
+                    const p = document.createElement("p"); p.textContent = q.status + " • " + new Date(q.created_at).toLocaleDateString("en-KE", { dateStyle: "medium" }) + " • " + q.ref;
+                    item.append(h, p); list.append(item);
+                }
+            } catch (err) { if (err.status === 401) { signOut(); say(err.message); } else list.textContent = "Your history could not be loaded. Try again shortly."; }
+        }
+        document.getElementById("signout").onclick = () => { signOut(); say("Signed out."); };
+        try { const saved = sessionStorage.getItem("gcred"); if (saved && readToken(saved).exp * 1000 > Date.now()) { credential = saved; applySignedIn(); } } catch {}
+        if (GOOGLE_CLIENT_ID) { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = () => { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { credential = r.credential; try { sessionStorage.setItem("gcred", credential); } catch {} applySignedIn(); } }); google.accounts.id.renderButton(document.getElementById("google"), { theme: "outline", size: "large", width: 240 }); }; document.head.appendChild(s); } else { document.getElementById("gbtn").onclick = () => say("Google sign-in is not configured yet."); }
+        form.onsubmit = async e => {
+            e.preventDefault(); const button = form.querySelector("button[type=submit]"); button.disabled = true; say("Sending…");
+            try {
+                const { ref } = await api("/api/applications", { ...Object.fromEntries(new FormData(form)), credential });
+                form.reset(); showChosen(); if (credential) applySignedIn();
+                say("Request sent. Save your reference to track it: " + ref);
+            } catch (err) { say(err.status ? err.message : "Your request was not sent. Check your connection and try again."); }
+            button.disabled = false;
+        };
     </script>
     <script>
         (() => {
