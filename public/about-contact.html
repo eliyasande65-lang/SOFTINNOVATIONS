@@ -30,8 +30,8 @@
         .history-meta { color:var(--muted, #888); font-size:.82rem; }
         .history-entry-right { display:flex; align-items:center; gap:.8rem; flex-shrink:0; }
         .history-status { display:inline-flex; align-items:center; padding:.35rem .65rem; border-radius:999px; background:rgba(0,128,135,.12); color:var(--accent, #168b91); font-size:.75rem; font-weight:700; text-transform:capitalize; }
-        .history-chevron { color:var(--muted, #888); font-size:1.25rem; transition:transform .2s; }
-        .history-entry[open] .history-chevron { transform:rotate(180deg); }
+        .history-chevron { width:.62rem; height:.62rem; flex:0 0 auto; border-right:2.5px solid #006b70; border-bottom:2.5px solid #006b70; transform:rotate(45deg) translateY(-2px); transition:transform .2s, border-color .2s; }
+        .history-entry[open] .history-chevron { transform:rotate(225deg) translate(-2px,-2px); border-color:#004f56; }
         .history-details { display:grid; gap:0; padding:.2rem 1.1rem 1.1rem; border-top:1px solid var(--line, rgba(128,128,128,.18)); }
         .history-detail-row { display:grid; grid-template-columns:minmax(115px,.7fr) minmax(0,1.5fr); gap:1rem; padding:.7rem 0; border-bottom:1px solid var(--line, rgba(128,128,128,.12)); }
         .history-detail-label { color:var(--muted, #888); font-size:.84rem; }
@@ -197,7 +197,7 @@
                     const right = document.createElement("span"); right.className = "history-entry-right";
                     const status = document.createElement("span"); status.className = "history-status";
                     status.textContent = q.status || "Pending";
-                    const arrow = document.createElement("span"); arrow.className = "history-chevron"; arrow.setAttribute("aria-hidden", "true"); arrow.textContent = "⌄";
+                    const arrow = document.createElement("span"); arrow.className = "history-chevron"; arrow.setAttribute("aria-hidden", "true"); arrow.textContent = "";
                     right.append(status, arrow);
                     summary.append(main, right);
                     const body = document.createElement("div"); body.className = "history-details";
