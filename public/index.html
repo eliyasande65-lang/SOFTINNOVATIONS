@@ -119,7 +119,7 @@
     (() => {
       // Kenya time: celebration ends precisely at 00:00 on 26 December 2026.
       const expiresAt = Date.parse("2026-12-26T00:00:00+03:00");
-      if (Date.now() >= expiresAt || window.location.pathname.replace(/\\/$/, "") !== ("/" + window.location.pathname.split("/").filter(Boolean).pop()) && !/index\\.html$/i.test(window.location.pathname)) return;
+      const path = window.location.pathname;\n      const isHome = path === "/" || /\\/index\\.html$/i.test(path);\n      if (!isHome || Date.now() >= expiresAt) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         // Keep the greeting accessible while respecting reduced-motion preferences.
       }
