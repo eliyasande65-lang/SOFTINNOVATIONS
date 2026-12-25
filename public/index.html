@@ -100,6 +100,65 @@
   <script src="navigation.js"></script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
   <script src="pwa.js"></script>
+
+  <!-- Temporary Christmas celebration: automatically expires at midnight in Kenya. -->
+  <style>
+    #si-holiday-layer{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden}
+    #si-holiday-banner{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-18px);width:min( min(92vw,560px),560px);padding:15px 48px 15px 18px;border:1px solid rgba(208,177,103,.6);border-radius:16px;background:linear-gradient(135deg,rgba(10,35,42,.97),rgba(0,79,86,.96));color:#fff;box-shadow:0 16px 48px rgba(0,0,0,.25);text-align:center;font:inherit;opacity:0;animation:siBannerIn .65s ease forwards;pointer-events:auto;backdrop-filter:blur(10px)}
+    #si-holiday-banner strong{display:block;color:#f3d58c;font-size:clamp(17px,3vw,22px);letter-spacing:.02em}
+    #si-holiday-banner span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:#f4f5f2}
+    #si-holiday-close{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer;padding:5px}
+    .si-confetti{position:absolute;top:-18px;width:8px;height:13px;border-radius:2px;opacity:.9;animation:siFall linear forwards}
+    .si-spark{position:absolute;color:#f5d98e;text-shadow:0 0 12px #f5d98e;animation:siTwinkle 1.8s ease-in-out infinite alternate}
+    @keyframes siBannerIn{to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    @keyframes siFall{to{transform:translate3d(var(--drift),110vh,0) rotate(900deg);opacity:.15}}
+    @keyframes siTwinkle{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
+    @media(prefers-reduced-motion:reduce){#si-holiday-banner{animation:none;opacity:1;transform:translateX(-50%)}.si-confetti,.si-spark{display:none}}
+  </style>
+  <script>
+    (() => {
+      // Kenya time: celebration ends precisely at 00:00 on 26 December 2026.
+      const expiresAt = Date.parse("2026-12-26T00:00:00+03:00");
+      if (Date.now() >= expiresAt || window.location.pathname.replace(/\\/$/, "") !== ("/" + window.location.pathname.split("/").filter(Boolean).pop()) && !/index\\.html$/i.test(window.location.pathname)) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Keep the greeting accessible while respecting reduced-motion preferences.
+      }
+      const layer = document.createElement("div");
+      layer.id = "si-holiday-layer";
+      layer.setAttribute("aria-label", "Christmas celebration");
+      layer.innerHTML = '<div id="si-holiday-banner" role="status"><button id="si-holiday-close" type="button" aria-label="Dismiss greeting">×</button><strong>Merry Christmas from Soft Innovations!</strong><span>Wishing you joy, peace and bright new possibilities.</span></div>';
+      document.body.appendChild(layer);
+      const close = () => layer.remove();
+      layer.querySelector("#si-holiday-close").addEventListener("click", close);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const palette = ["#e8c46d","#ffffff","#69c7bd","#d66b65","#9bb8e8"];
+        for (let i = 0; i < 85; i++) {
+          const piece = document.createElement("i");
+          piece.className = "si-confetti";
+          piece.style.left = Math.random() * 100 + "%";
+          piece.style.background = palette[i % palette.length];
+          piece.style.setProperty("--drift", (Math.random() * 220 - 110) + "px");
+          piece.style.animationDuration = (5 + Math.random() * 6) + "s";
+          piece.style.animationDelay = (Math.random() * 2.5) + "s";
+          piece.style.width = (5 + Math.random() * 5) + "px";
+          piece.style.height = (8 + Math.random() * 8) + "px";
+          layer.appendChild(piece);
+        }
+        for (let i = 0; i < 18; i++) {
+          const star = document.createElement("i");
+          star.className = "si-spark";
+          star.textContent = "✦";
+          star.style.left = Math.random() * 96 + "%";
+          star.style.top = Math.random() * 90 + "%";
+          star.style.fontSize = (9 + Math.random() * 13) + "px";
+          star.style.animationDelay = (Math.random() * 2) + "s";
+          layer.appendChild(star);
+        }
+      }
+      window.setTimeout(close, 10500);
+    })();
+  </script>
+
 </body>
 
 </html>
