@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
 :root{--bg:#fff;--ink:#10201f;--muted:#526766;--card:#f0f8f8;--cyan:#006064;--line:#c5dddd;--on:#fff}
 [data-theme=dark]{--bg:#071112;--ink:#e9ffff;--muted:#b1c9c9;--card:#102426;--cyan:#72e4e8;--line:#285356;--on:#002325}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -263,4 +264,30 @@ footer > strong {
   display: inline-block;
   font-size: 1.2rem;
   line-height: 1.3;
+}
+
+/* Distinctive, heavy and readable brand wordmark */
+header > strong,
+footer > strong,
+#nav .side-brand > a,
+#nav .side-brand > a span {
+  font-family: "Montserrat", "Arial Black", Arial, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .015em !important;
+  color: #fff !important;
+  -webkit-text-stroke: .35px currentColor;
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+#nav .side-brand > a span {
+  font-size: .88rem !important;
+  line-height: 1.15;
+}
+header > strong {
+  font-size: clamp(1.08rem, 3.2vw, 1.55rem) !important;
+  line-height: 1.15;
+}
+footer > strong {
+  display: inline-block;
+  font-size: 1.2rem !important;
+  line-height: 1.2;
 }
