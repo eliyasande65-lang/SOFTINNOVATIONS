@@ -243,3 +243,24 @@ main,body:not(.sub) footer{margin-left:258px}
 @media(prefers-reduced-motion:reduce){.feature-card:hover,.price-card:hover{transform:none}}
 
 .chosen{background:#b5ffff;color:#002a2e;font-weight:800;font-size:1.05rem;text-align:center;padding:14px;border-radius:9px;animation:pop .35s}
+
+/* Strong, high-contrast Soft Innovations brand typography */
+header > strong,
+footer > strong,
+#nav .side-brand > a,
+#nav .side-brand > a span {
+  font-family: "Arial Black", "Segoe UI", Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: .025em;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+}
+header > strong {
+  font-size: clamp(1.08rem, 3.2vw, 1.55rem);
+  line-height: 1.2;
+}
+footer > strong {
+  display: inline-block;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
